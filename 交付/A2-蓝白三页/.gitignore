@@ -1,0 +1,4 @@
+local-data/
+qa-output/
+node_modules/
+__pycache__/
