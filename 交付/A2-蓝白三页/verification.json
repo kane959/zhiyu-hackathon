@@ -1,0 +1,503 @@
+{
+  "viewport": [
+    {
+      "view": "开发者看板",
+      "width": 390,
+      "scrollWidth": 390,
+      "heading": {
+        "top": 81,
+        "bottom": 121,
+        "width": 340,
+        "height": 40
+      },
+      "control": {
+        "top": 218,
+        "bottom": 262,
+        "width": 57,
+        "height": 44
+      }
+    },
+    {
+      "view": "试用首屏",
+      "width": 390,
+      "scrollWidth": 390,
+      "heading": {
+        "top": 98,
+        "bottom": 194,
+        "width": 340,
+        "height": 96
+      },
+      "control": {
+        "top": 671,
+        "bottom": 717,
+        "width": 128,
+        "height": 46
+      }
+    },
+    {
+      "view": "返回反馈",
+      "width": 390,
+      "scrollWidth": 390,
+      "heading": {
+        "top": 85,
+        "bottom": 125,
+        "width": 340,
+        "height": 40
+      },
+      "control": {
+        "top": 573,
+        "bottom": 619,
+        "width": 304,
+        "height": 46
+      }
+    },
+    {
+      "view": "开发者看板",
+      "width": 320,
+      "scrollWidth": 320,
+      "heading": {
+        "top": 81,
+        "bottom": 121,
+        "width": 288,
+        "height": 40
+      },
+      "control": {
+        "top": 218,
+        "bottom": 262,
+        "width": 57,
+        "height": 44
+      }
+    },
+    {
+      "view": "试用首屏",
+      "width": 320,
+      "scrollWidth": 320,
+      "heading": {
+        "top": 98,
+        "bottom": 178,
+        "width": 288,
+        "height": 80
+      },
+      "control": {
+        "top": 655,
+        "bottom": 701,
+        "width": 128,
+        "height": 46
+      }
+    },
+    {
+      "view": "返回反馈",
+      "width": 320,
+      "scrollWidth": 320,
+      "heading": {
+        "top": 85,
+        "bottom": 125,
+        "width": 288,
+        "height": 40
+      },
+      "control": {
+        "top": 573,
+        "bottom": 619,
+        "width": 252,
+        "height": 46
+      }
+    },
+    {
+      "view": "开发者看板",
+      "width": 375,
+      "scrollWidth": 375,
+      "heading": {
+        "top": 81,
+        "bottom": 121,
+        "width": 325,
+        "height": 40
+      },
+      "control": {
+        "top": 218,
+        "bottom": 262,
+        "width": 57,
+        "height": 44
+      }
+    },
+    {
+      "view": "试用首屏",
+      "width": 375,
+      "scrollWidth": 375,
+      "heading": {
+        "top": 98,
+        "bottom": 190,
+        "width": 325,
+        "height": 92
+      },
+      "control": {
+        "top": 667,
+        "bottom": 713,
+        "width": 128,
+        "height": 46
+      }
+    },
+    {
+      "view": "返回反馈",
+      "width": 375,
+      "scrollWidth": 375,
+      "heading": {
+        "top": 85,
+        "bottom": 125,
+        "width": 325,
+        "height": 40
+      },
+      "control": {
+        "top": 573,
+        "bottom": 619,
+        "width": 289,
+        "height": 46
+      }
+    },
+    {
+      "view": "开发者看板",
+      "width": 414,
+      "scrollWidth": 414,
+      "heading": {
+        "top": 81,
+        "bottom": 121,
+        "width": 364,
+        "height": 40
+      },
+      "control": {
+        "top": 218,
+        "bottom": 262,
+        "width": 57,
+        "height": 44
+      }
+    },
+    {
+      "view": "试用首屏",
+      "width": 414,
+      "scrollWidth": 414,
+      "heading": {
+        "top": 98,
+        "bottom": 195,
+        "width": 364,
+        "height": 97
+      },
+      "control": {
+        "top": 672,
+        "bottom": 718,
+        "width": 128,
+        "height": 46
+      }
+    },
+    {
+      "view": "返回反馈",
+      "width": 414,
+      "scrollWidth": 414,
+      "heading": {
+        "top": 85,
+        "bottom": 125,
+        "width": 364,
+        "height": 40
+      },
+      "control": {
+        "top": 573,
+        "bottom": 619,
+        "width": 328,
+        "height": 46
+      }
+    },
+    {
+      "view": "开发者看板",
+      "width": 768,
+      "scrollWidth": 768,
+      "heading": {
+        "top": 81,
+        "bottom": 121,
+        "width": 430,
+        "height": 40
+      },
+      "control": {
+        "top": 218,
+        "bottom": 262,
+        "width": 57,
+        "height": 44
+      }
+    },
+    {
+      "view": "试用首屏",
+      "width": 768,
+      "scrollWidth": 768,
+      "heading": {
+        "top": 98,
+        "bottom": 195,
+        "width": 430,
+        "height": 97
+      },
+      "control": {
+        "top": 672,
+        "bottom": 718,
+        "width": 128,
+        "height": 46
+      }
+    },
+    {
+      "view": "返回反馈",
+      "width": 768,
+      "scrollWidth": 768,
+      "heading": {
+        "top": 85,
+        "bottom": 125,
+        "width": 430,
+        "height": 40
+      },
+      "control": {
+        "top": 573,
+        "bottom": 619,
+        "width": 394,
+        "height": 46
+      }
+    },
+    {
+      "view": "开发者看板",
+      "width": 1280,
+      "scrollWidth": 1280,
+      "heading": {
+        "top": 91,
+        "bottom": 131,
+        "width": 680,
+        "height": 40
+      },
+      "control": {
+        "top": 228,
+        "bottom": 272,
+        "width": 57,
+        "height": 44
+      }
+    },
+    {
+      "view": "试用首屏",
+      "width": 1280,
+      "scrollWidth": 1280,
+      "heading": {
+        "top": 108,
+        "bottom": 259,
+        "width": 928,
+        "height": 151
+      },
+      "control": {
+        "top": 741,
+        "bottom": 787,
+        "width": 128,
+        "height": 46
+      }
+    },
+    {
+      "view": "返回反馈",
+      "width": 1280,
+      "scrollWidth": 1280,
+      "heading": {
+        "top": 95,
+        "bottom": 135,
+        "width": 548,
+        "height": 40
+      },
+      "control": {
+        "top": 583,
+        "bottom": 629,
+        "width": 512,
+        "height": 46
+      }
+    }
+  ],
+  "contrast": [
+    {
+      "name": "计数标签",
+      "foreground": "rgb(83, 100, 119)",
+      "behind": "rgb(247, 250, 255)",
+      "ratio": 5.81,
+      "threshold": 4.5
+    },
+    {
+      "name": "计数",
+      "foreground": "rgb(35, 92, 152)",
+      "behind": "rgb(247, 250, 255)",
+      "ratio": 6.57,
+      "threshold": 4.5
+    },
+    {
+      "name": "反馈原文",
+      "foreground": "rgb(54, 72, 93)",
+      "behind": "rgb(255, 255, 255)",
+      "ratio": 9.37,
+      "threshold": 4.5
+    },
+    {
+      "name": "卡住标记",
+      "foreground": "rgb(28, 48, 70)",
+      "behind": "rgb(238, 244, 252)",
+      "ratio": 12.16,
+      "threshold": 4.5
+    },
+    {
+      "name": "做完标记",
+      "foreground": "rgb(28, 48, 70)",
+      "behind": "rgb(238, 244, 252)",
+      "ratio": 12.16,
+      "threshold": 4.5
+    },
+    {
+      "name": "筛选器边线",
+      "foreground": "rgb(127, 147, 173)",
+      "behind": "rgb(255, 255, 255)",
+      "ratio": 3.14,
+      "threshold": 3
+    },
+    {
+      "name": "筛选器焦点",
+      "foreground": "rgb(40, 94, 153)",
+      "behind": "rgb(255, 255, 255)",
+      "ratio": 6.66,
+      "threshold": 3
+    },
+    {
+      "name": "蓝色标题",
+      "foreground": "rgb(43, 96, 158)",
+      "behind": "rgb(240, 245, 252)",
+      "ratio": 5.86,
+      "threshold": 4.5
+    },
+    {
+      "name": "问题来源",
+      "foreground": "rgb(83, 100, 119)",
+      "behind": "rgb(237, 242, 247)",
+      "ratio": 5.39,
+      "threshold": 4.5
+    },
+    {
+      "name": "匹配理由",
+      "foreground": "rgb(54, 72, 93)",
+      "behind": "rgb(255, 255, 255)",
+      "ratio": 9.37,
+      "threshold": 4.5
+    },
+    {
+      "name": "高亮摘录",
+      "foreground": "rgb(54, 72, 93)",
+      "behind": "rgb(203, 221, 251)",
+      "ratio": 6.81,
+      "threshold": 4.5
+    },
+    {
+      "name": "主按钮",
+      "foreground": "rgb(255, 255, 255)",
+      "behind": "rgb(40, 94, 153)",
+      "ratio": 6.66,
+      "threshold": 4.5
+    },
+    {
+      "name": "次按钮",
+      "foreground": "rgb(48, 76, 112)",
+      "behind": "rgb(246, 249, 252)",
+      "ratio": 8.3,
+      "threshold": 4.5
+    },
+    {
+      "name": "主按钮焦点",
+      "foreground": "rgb(40, 94, 153)",
+      "behind": "rgb(242, 246, 252)",
+      "ratio": 6.14,
+      "threshold": 3
+    },
+    {
+      "name": "选中文案",
+      "foreground": "rgb(35, 92, 152)",
+      "behind": "rgb(231, 240, 251)",
+      "ratio": 5.97,
+      "threshold": 4.5
+    },
+    {
+      "name": "选中轮廓",
+      "foreground": "rgb(84, 123, 170)",
+      "behind": "rgb(231, 240, 251)",
+      "ratio": 3.81,
+      "threshold": 3
+    },
+    {
+      "name": "输入文本",
+      "foreground": "rgb(28, 48, 70)",
+      "behind": "rgb(252, 253, 255)",
+      "ratio": 13.22,
+      "threshold": 4.5
+    },
+    {
+      "name": "输入边界",
+      "foreground": "rgb(127, 147, 173)",
+      "behind": "rgb(255, 255, 255)",
+      "ratio": 3.14,
+      "threshold": 3
+    },
+    {
+      "name": "输入焦点",
+      "foreground": "rgb(40, 94, 153)",
+      "behind": "rgb(255, 255, 255)",
+      "ratio": 6.66,
+      "threshold": 3
+    },
+    {
+      "name": "反馈按钮",
+      "foreground": "rgb(255, 255, 255)",
+      "behind": "rgb(40, 94, 153)",
+      "ratio": 6.66,
+      "threshold": 4.5
+    },
+    {
+      "name": "失败提示",
+      "foreground": "rgb(28, 48, 70)",
+      "behind": "rgb(238, 244, 252)",
+      "ratio": 12.16,
+      "threshold": 4.5
+    },
+    {
+      "name": "成功回执",
+      "foreground": "rgb(28, 48, 70)",
+      "behind": "rgb(238, 244, 252)",
+      "ratio": 12.16,
+      "threshold": 4.5
+    }
+  ],
+  "flows": [
+    "真实本地拾句工具查出第 3 行，两种返回路径",
+    "状态、卡住步骤和非空反馈的必填错误，校验期间 0 次提交请求",
+    "一次浏览器连接失败后保留状态、步骤和原文，重载后同提交 ID 重试成功",
+    "卡住和做完均提交 200、收到回执；重载读回既有回执",
+    "同提交 ID 重放幂等，另标签新 ID 重复提交返回 409，计数无增量",
+    "v1、v2 与全部版本筛选的真实请求、原文、状态、四项计数和键盘焦点"
+  ],
+  "browser": {
+    "version": "158.0.8127.38",
+    "dashboardFonts": [
+      "Noto Sans SC"
+    ],
+    "readerFonts": [
+      "Noto Sans SC"
+    ],
+    "feedbackFonts": [
+      "Noto Sans SC"
+    ]
+  },
+  "build": "ae0355c-blue-local",
+  "resultsByVersion": [
+    {
+      "version": 2,
+      "visits": 1,
+      "opened": 1,
+      "completed": 1,
+      "feedback": 1
+    },
+    {
+      "version": 1,
+      "visits": 3,
+      "opened": 3,
+      "completed": 1,
+      "feedback": 3
+    }
+  ]
+}
