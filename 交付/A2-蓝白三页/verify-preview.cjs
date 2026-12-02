@@ -4,9 +4,15 @@ const path = require("node:path");
 const { chromium } = require(process.env.ZHIYU_PLAYWRIGHT
   || "playwright");
 
-const origin = process.argv[2] || "http://127.0.0.1:4192";
+const paletteOnly = process.argv.includes("--palette-only");
+const origin = process.argv.slice(2).find(arg => !arg.startsWith("--")) || "http://127.0.0.1:4192";
 const screenshots = path.join(__dirname, "qa-output");
-const widths = [390, 320, 375, 414, 768, 1280];
+const widths = paletteOnly ? [390] : [390, 320, 375, 414, 768, 1280];
+const statusColors = {
+  done: ["rgb(237, 247, 241)", "rgb(32, 99, 68)"],
+  blocked: ["rgb(255, 244, 222)", "rgb(131, 86, 9)"],
+  error: ["rgb(253, 237, 235)", "rgb(173, 62, 62)"],
+};
 const report = { viewport: [], contrast: [], flows: [], browser: {} };
 const changed = (page, suffix) => page.waitForResponse(r => r.url().endsWith(suffix) && r.request().method() === "POST");
 const feedback = page => page.locator("#feedback");
@@ -54,14 +60,15 @@ async function measure(page, pairs) {
   report.contrast.push(...checks);
 }
 
-async function verifyStatusColor(page, selector, stripe) {
-  const actual = await page.locator(selector).evaluate(el => {
+async function verifyStatusColor(page, selector, status, width = "3px") {
+  const [fill, ink] = statusColors[status];
+  const actual = await page.locator(selector).first().evaluate(el => {
     const { backgroundColor, color, borderInlineStartColor, borderInlineStartWidth } = getComputedStyle(el);
     return { backgroundColor, color, borderInlineStartColor, borderInlineStartWidth };
   });
   assert.deepEqual(actual, {
-    backgroundColor: "rgb(238, 244, 252)", color: "rgb(28, 48, 70)",
-    borderInlineStartColor: stripe, borderInlineStartWidth: "3px",
+    backgroundColor: fill, color: ink,
+    borderInlineStartColor: ink, borderInlineStartWidth: width,
   }, selector);
 }
 
@@ -115,8 +122,8 @@ async function visualChecks(browser) {
       assert.deepEqual(await page.locator(".feedback-entry blockquote").allTextContents(), [
         "【演示】找到候选后，还需要回原稿再次核对上下文。", "【演示】在示例访谈稿第 3 行找到了支持结论的原话。",
       ]);
-      await verifyStatusColor(page, ".state.blocked", "rgb(165, 104, 34)");
-      await verifyStatusColor(page, ".state.done", "rgb(40, 94, 153)");
+      await verifyStatusColor(page, ".state.blocked", "blocked");
+      await verifyStatusColor(page, ".state.done", "done");
       const firstFilter = page.locator("#version option").nth(1);
       assert.equal(await page.locator("#version").inputValue(), await firstFilter.getAttribute("value"));
       await page.screenshot({ path: path.join(screenshots, "03-开发者看板.png") });
@@ -137,15 +144,26 @@ async function visualChecks(browser) {
     assert.equal(await page.locator(".excerpt mark").textContent(), "原文位置");
     assert.match(await page.locator(".trial-guide").innerText(), /内置的示例访谈稿和结论[\s\S]+完成标准/);
     if (width === 390) {
+      const palette = await page.evaluate(() =>
+        [".a2-page", ".question", ".invitation", ".excerpt", ".excerpt mark", "#open-tool"]
+          .map(selector => getComputedStyle(document.querySelector(selector)).backgroundColor));
+      assert.deepEqual(palette, [
+        "rgb(248, 250, 253)", "rgb(255, 241, 229)", "rgb(255, 255, 255)", "rgb(250, 245, 235)",
+        "rgb(208, 226, 252)", "rgb(40, 92, 168)",
+      ]);
+      assert.equal(await page.locator(".invitation").evaluate(el => getComputedStyle(el).borderTopColor), "rgb(215, 224, 235)");
       await page.screenshot({ path: path.join(screenshots, "01-试用首屏.png") });
       await verifyFont(page, "reader");
       await focusAndCheck(page, "#open-tool");
       await measure(page, [
-        ["蓝色标题", ".hero h1 span+span", "rgb(240, 245, 252)"],
+        ["标题正文", ".hero h1", ".a2-page"], ["蓝色标题", ".hero h1 span+span", ".a2-page"],
+        ["首屏辅助文字", ".hero p", ".a2-page"], ["问题正文", ".question h2", ".question"],
+        ["问题标签", ".question-label", ".question"], ["摘录标注", ".excerpt figcaption", ".excerpt"],
         ["问题来源", ".scene-source", ".scene-source"], ["匹配理由", ".reason p+p", ".invitation"],
         ["高亮摘录", ".excerpt mark", ".excerpt mark"], ["主按钮", "#open-tool", "#open-tool"],
         ["次按钮", ".actions .secondary", ".actions .secondary"],
-        ["主按钮焦点", "#open-tool", "rgb(242, 246, 252)", "outlineColor", 3],
+        ["主按钮焦点", "#open-tool", ".a2-page", "outlineColor", 3],
+        ["次按钮边界", ".actions .secondary", ".a2-page", "borderTopColor", 3],
       ]);
     }
 
@@ -156,6 +174,7 @@ async function visualChecks(browser) {
     await layout(page, width, "返回反馈", ".form-submit");
     if (width === 390) {
       await page.evaluate(() => document.activeElement.blur());
+      await verifyStatusColor(page, ".choice:has(:checked)", "blocked", "1px");
       await page.screenshot({ path: path.join(screenshots, "02-返回反馈.png") });
       await verifyFont(page, "feedback");
       await page.locator("#note").focus();
@@ -165,6 +184,7 @@ async function visualChecks(browser) {
         ["选中文案", ".choice:has(:checked)", ".choice:has(:checked)"],
         ["选中轮廓", ".choice:has(:checked)", ".choice:has(:checked)", "borderTopColor", 3],
         ["输入文本", "#step", "#step"], ["输入边界", "#note", "#feedback", "borderTopColor", 3],
+        ["表单辅助文字", ".form-hint", "#feedback"], ["返回链接", ".back-link", ".a2-page"],
         ["输入焦点", "#step", "#feedback", "outlineColor", 3],
         ["反馈按钮", ".form-submit", ".form-submit"],
       ]);
@@ -241,7 +261,7 @@ async function exerciseFlows(browser, context) {
   await error(blocked).waitFor();
   assert.equal(await error(blocked).innerText(), "连接暂不可用，请稍后重试。");
   await measure(blocked, [["失败提示", "#feedback-error", "#feedback-error"]]);
-  await verifyStatusColor(blocked, "#feedback-error", "rgb(166, 56, 53)");
+  await verifyStatusColor(blocked, "#feedback-error", "error");
   await blocked.screenshot({ path: path.join(screenshots, "05-反馈错误提示.png") });
   assert.equal(await note(blocked).inputValue(), blockedNote);
   assert.equal(await step(blocked).inputValue(), "核对第 3 行");
@@ -261,7 +281,7 @@ async function exerciseFlows(browser, context) {
   assert.equal((await getJSON(accepted)).receipt.status, "blocked");
   await blocked.getByText("反馈已收到 · 卡住了").waitFor();
   await measure(blocked, [["成功回执", ".receipt", ".receipt"]]);
-  await verifyStatusColor(blocked, ".receipt", "rgb(40, 94, 153)");
+  await verifyStatusColor(blocked, ".receipt", "blocked");
   await blocked.reload();
   await blocked.getByText("反馈已收到 · 卡住了").waitFor();
   assert.equal(await blocked.locator("#feedback").count(), 0);
@@ -308,7 +328,7 @@ async function exerciseFlows(browser, context) {
   assert.equal(doneResponse.request().postDataJSON().step, "");
   assert.equal((await getJSON(doneResponse)).receipt.status, "done");
   await done.getByText("反馈已收到 · 做完了").waitFor();
-  await verifyStatusColor(done, ".receipt", "rgb(40, 94, 153)");
+  await verifyStatusColor(done, ".receipt", "done");
   await done.screenshot({ path: path.join(screenshots, "04-反馈成功回执.png") });
 
   const versions = (await getJSON(await context.request.get(apiPath + "/results"))).versions;
@@ -349,6 +369,139 @@ async function exerciseFlows(browser, context) {
   await context.close();
 }
 
+async function verifyPaletteFeedback(browser, context) {
+  const page = await context.newPage();
+  const completed = await browser.newContext(flags);
+  for (const [tab, state, copy] of [
+    [page, "blocked", "【验收】卡在核对第 3 行上下文。"],
+    [await completed.newPage(), "done", "【验收】在原稿第 3 行找到了原话。"],
+  ]) {
+    await tab.goto(origin + "/preview/feedback");
+    await feedback(tab).waitFor();
+    await choices(tab).nth(state === "done" ? 0 : 1).check();
+    await verifyStatusColor(tab, ".choice:has(:checked)", state, "1px");
+    assert.notEqual(await tab.locator("input:checked").evaluate(el => getComputedStyle(el).backgroundImage), "none");
+    await measure(tab, [
+      [state + " 选中文案", ".choice:has(:checked)", ".choice:has(:checked)"],
+      [state + " 选中轮廓", ".choice:has(:checked)", ".choice:has(:checked)", "borderTopColor", 3],
+    ]);
+    if (state === "blocked") {
+      await step(tab).fill("核对候选原话");
+      await submit(tab).click();
+      await error(tab).waitFor();
+      assert.equal(await error(tab).innerText(), "请填写本次的具体反馈。");
+      assert.equal(await note(tab).getAttribute("aria-invalid"), "true");
+      await verifyStatusColor(tab, "#feedback-error", "error");
+      await measure(tab, [
+        ["错误文字", "#feedback-error", "#feedback-error"],
+        ["错误边界", "#note", "#feedback", "borderTopColor", 3],
+      ]);
+      await tab.screenshot({ path: path.join(screenshots, "05-反馈错误提示.png") });
+    }
+    await note(tab).fill(copy);
+    const accepted = changed(tab, "/feedback");
+    await submit(tab).click();
+    assert.equal((await getJSON(await accepted)).receipt.status, state);
+    await tab.getByText(state === "done" ? "反馈已收到 · 做完了" : "反馈已收到 · 卡住了").waitFor();
+    await verifyStatusColor(tab, ".receipt", state);
+    await measure(tab, [[state + " 回执", ".receipt", ".receipt"]]);
+    const filename = state === "done" ? "04-反馈成功回执.png" : "06-卡住反馈回执.png";
+    await tab.screenshot({ path: path.join(screenshots, filename) });
+  }
+  await page.goto(origin + "/preview/dashboard");
+  await page.getByText("【验收】在原稿第 3 行找到了原话。", { exact: true }).waitFor();
+  await page.getByText("【验收】卡在核对第 3 行上下文。", { exact: true }).waitFor();
+  await verifyStatusColor(page, ".state.done", "done");
+  await verifyStatusColor(page, ".state.blocked", "blocked");
+  report.flows.push("两种选中态及原有单选标记", "前端必填错误样式", "两种回执及看板真实读回");
+  await completed.close();
+  await context.close();
+}
+
+async function verifyMotion(browser) {
+  const context = await browser.newContext({ ...flags, reducedMotion: "no-preference" });
+  await context.addInitScript(() => {
+    // Advance the animation clock while drawing on the actual app canvases.
+    const callbacks = new Map();
+    let sequence = 0;
+    window.requestAnimationFrame = callback => {
+      callbacks.set(++sequence, callback);
+      return sequence;
+    };
+    window.cancelAnimationFrame = id => callbacks.delete(id);
+    window.advanceA2Motion = time => {
+      const current = [...callbacks.values()];
+      callbacks.clear();
+      for (const render of current) render(10000 + time);
+    };
+    window.queuedA2Frames = () => callbacks.size;
+    window.a2Draws = { squares: 0, discs: 0, rings: 0, tileAlpha: [] };
+    const proto = CanvasRenderingContext2D.prototype;
+    for (const method of ["clearRect", "roundRect", "arc", "stroke"]) {
+      const original = proto[method];
+      proto[method] = function (...args) {
+        if (this.canvas.matches(".a2-hero-beam")) {
+          if (method === "clearRect") Object.assign(a2Draws, { squares: 0, discs: 0, rings: 0 });
+          if (method === "roundRect") a2Draws.squares++;
+          if (method === "arc") a2Draws.discs++;
+          if (method === "stroke") a2Draws.rings++;
+        } else if (this.canvas.matches(".a2-hero-ambient")) {
+          if (method === "clearRect") a2Draws.tileAlpha = [];
+          if (method === "roundRect") a2Draws.tileAlpha.push(Math.round(this.globalAlpha * 10000));
+        }
+        return original.apply(this, args);
+      };
+    }
+  });
+  const page = await context.newPage();
+  try {
+    await page.goto(origin + "/preview");
+    await page.locator("#open-tool").waitFor();
+    await page.evaluate(() => document.fonts.ready);
+    const motion = await page.evaluate(() => {
+      function sample(time) {
+        advanceA2Motion(time);
+        const canvas = document.querySelector(".a2-hero-beam");
+        const pixels = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data;
+        let lit = 0;
+        for (let i = 3; i < pixels.length; i += 4) if (pixels[i]) lit++;
+        return { ...a2Draws, lit };
+      }
+      return { intro: sample(0), beam: sample(640), burst: sample(1160), settled: sample(1500),
+        first: sample(2150), other: sample(3590), repeat: sample(8550) };
+    });
+    assert.equal(motion.intro.lit, 0);
+    assert.ok(motion.beam.lit > 180 && motion.beam.rings === 52, "追光亮尾");
+    assert.equal(motion.burst.rings, 1, "扩散一次");
+    assert.equal(motion.burst.discs + motion.burst.squares - 3, 8, "八颗粒子");
+    assert.equal(motion.settled.lit, 0);
+    assert.equal(motion.first.tileAlpha.length, 43);
+    assert.notDeepEqual(motion.first.tileAlpha, motion.other.tileAlpha);
+    assert.deepEqual(motion.first.tileAlpha, motion.repeat.tileAlpha, "6.4 秒循环");
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.waitForFunction(() => queuedA2Frames() === 0, null, { polling: 25 });
+    assert.equal(await page.evaluate(() => a2Draws.tileAlpha.length), 43);
+    const first = await page.screenshot();
+    await page.waitForTimeout(250);
+    assert.deepEqual(await page.screenshot(), first, "减少动态效果时首屏静止");
+
+    for (const [route, anchor] of [["/preview/feedback", "#feedback"], ["/preview/dashboard", "#version"]]) {
+      await page.emulateMedia({ reducedMotion: "no-preference" });
+      await page.goto(origin + route);
+      await page.locator(anchor).waitFor();
+      const timings = await page.locator(".a2-tiles").evaluate(node => node.getAnimations({ subtree: true })
+        .filter(animation => animation.animationName === "a2-tile-wave").map(animation => animation.effect.getTiming().duration));
+      assert.ok(timings.length > 0 && timings.every(value => value === 9000), route);
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      assert.equal(await page.locator(".a2-tiles").evaluate(node => node.getAnimations({ subtree: true }).length), 0, route);
+    }
+    report.motion = { trial: { beam: true, burstRings: 1, particles: 8, squares: 43, loopSeconds: 6.4 },
+      feedbackAndDashboardLoopSeconds: 9, reducedMotion: ["试用首屏", "返回反馈", "开发者看板"] };
+  } finally {
+    await context.close();
+  }
+}
+
 (async () => {
   const status = await fetch(origin + "/preview/status");
   assert.equal(status.ok, true);
@@ -368,8 +521,11 @@ async function exerciseFlows(browser, context) {
     assert.equal(health.db, "ok");
     report.build = health.version;
     const context = await visualChecks(browser);
-    await exerciseFlows(browser, context);
+    if (paletteOnly) await verifyPaletteFeedback(browser, context);
+    else await exerciseFlows(browser, context);
+    await verifyMotion(browser);
     await fs.writeFile(path.join(screenshots, "verification.json"), JSON.stringify(report, null, 2) + "\n");
+    console.log("Motion: 6.4s trial, 9s on feedback and dashboard, reduced motion on all routes.");
     console.log("PASS: " + report.viewport.length + " layouts, " + report.contrast.length + " contrast checks, " + report.flows.length + " flow groups.");
   } finally {
     await browser.close();

@@ -100,8 +100,21 @@ function published(slug){
 }
 const readerPath=(slug, feedback=false)=>"/t/"+encodeURIComponent(slug)+(feedback?"?view=feedback":"");
 const detailTitle=(title, subtitle)=>`<header class="detail-title"><h1>${esc(title)}</h1><p>${esc(subtitle)}</p></header>`;
+const a2Tiles=`<div class="a2-tiles" aria-hidden="true">
+ <span class="a2-tile upper-left reader-tile outline lift"></span>
+ <span class="a2-tile upper-left-inset reader-tile peach wave-two"></span>
+ <span class="a2-tile upper-right wave-two"></span>
+ <span class="a2-tile upper-right-inset peach outline wave-three"></span>
+ <span class="a2-tile edge-left outline wave-three"></span>
+ <span class="a2-tile edge-right outline wave-two lift"></span>
+ <span class="a2-tile lower-left wave-two lift"></span>
+ <span class="a2-tile lower-left-inset peach outline"></span>
+ <span class="a2-tile lower-right peach wave-three lift"></span>
+ <span class="a2-tile lower-right-inset outline"></span>
+</div>`;
 const a2Page=(context, body, classes="")=>`<main id="main" class="a2-page ${classes}">
- <header class="site-header"><span class="brand"><img src="/mark.svg?palette=blue" alt="">知遇</span><span class="header-context">${context}</span></header>
+ ${classes ? a2Tiles : '<canvas class="a2-hero-ambient" aria-hidden="true"></canvas>'}
+ <header class="site-header"><span class="brand"><img src="/mark.svg?palette=apricot" alt="">知遇</span><span class="header-context">${context}</span></header>
  ${body}
 </main>`;
 
@@ -145,7 +158,7 @@ function showPreview(){
 const feedbackInView=()=>new URLSearchParams(location.search).get("view")==="feedback";
 const exampleCard=card=>card.mode==="synthetic"&&card.url==="/sample"&&card.tool==="拾句 · 访谈证据摘录";
 function feedbackForm(){
- if(receipt)return `<div class="surface form-card receipt" role="status" tabindex="-1">
+ if(receipt)return `<div class="surface form-card receipt ${receipt.status==="done"?"done":"blocked"}" role="status" tabindex="-1">
   <strong>反馈已收到 · ${receipt.status==="done"?"做完了":"卡住了"}</strong>
   <p>已归入 v${reader.version}。开发者可以在看板查看这次反馈。</p>
  </div>`;
@@ -214,7 +227,7 @@ function readerHeading(c){
      <span class="scene-source">${c.mode==="live"?"真实场景":"本地合成场景"}</span></div>
     <h2 id="question-title">${question}</h2>
    </article>
-   <div class="connection" aria-hidden="true"><span></span></div>
+   <div class="connection" aria-hidden="true"><span></span><canvas class="a2-hero-beam" aria-hidden="true"></canvas></div>
    <article class="invitation" aria-labelledby="invitation-title">
     <header class="invite-header"><div class="invite-name"><span class="tool-icon" aria-hidden="true"><span></span></span>
      <div><p class="invite-label">试用邀请</p><h2 id="invitation-title">${esc(tool)}</h2></div></div>
@@ -242,6 +255,276 @@ function readerInstructions(c){
   <a href="${readerPath(c.slug,true)}">已试用，填写反馈 <span aria-hidden="true">↓</span></a>
  </section>`;
 }
+const trialTileClusters = [
+  { delay: .05, marks: [[45,59,9], [59,72,12], [48,91,8], [69,95,14], [30,124,10], [49,139,7], [58,113,9]] },
+  { delay: 1.48, marks: [[329,61,12], [350,73,8], [335,94,14], [368,111,10], [344,123,9], [354,151,7], [368,178,10]] },
+  { delay: 2.76, marks: [[14,191,10], [29,202,9], [13,219,10], [34,231,7], [365,222,13], [373,239,9], [345,245,8]] },
+  { delay: 4.05, marks: [[13,554,8], [31,570,10], [14,585,8], [368,591,10], [376,607,6], [371,625,9]] },
+  { delay: .76, bottom: true, marks: [[28,754,10], [52,765,14], [70,783,12], [88,795,8], [105,776,11], [127,806,13], [58,810,8], [145,784,7]] },
+  { delay: 3.32, bottom: true, marks: [[235,786,10], [256,805,8], [281,780,14], [300,795,10], [322,765,14], [346,782,8], [366,756,11], [371,809,7]] },
+];
+const trialParticles = [[-.12,26], [-.73,30], [-1.31,32], [-1.94,31], [-2.57,30], [-3.10,25], [.81,22], [2.31,21]];
+const trialBlue = "#3479c5";
+const trialPeach = "#d67c44";
+const trialDeepBlue = "#145bb6";
+const trialAmbientStart = 1.5;
+const trialAmbientPeriod = 6.4;
+const clampUnit = value => Math.min(1, Math.max(0, value));
+
+function smoothTrialMotion(value) {
+  const t = clampUnit(value);
+  return t * t * (3 - 2 * t);
+}
+
+function trialDisc(ctx, x, y, radius, color, alpha) {
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.arc(x, y, radius, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function trialSquare(ctx, x, y, size, color, alpha, outline, angle) {
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+  ctx.beginPath();
+  ctx.roundRect(-size / 2, -size / 2, size, size, Math.min(2, size / 5));
+  if (outline) {
+    ctx.lineWidth = 1.35;
+    ctx.strokeStyle = color;
+    ctx.stroke();
+  } else {
+    ctx.fillStyle = color;
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function trialTextBounds(page, selector) {
+  const range = document.createRange();
+  return [...page.querySelectorAll(selector)].flatMap(node => {
+    range.selectNodeContents(node);
+    return [...range.getClientRects()];
+  });
+}
+
+function layoutTrialTiles(box, protectedBounds) {
+  const scale = Math.min(1, box.width / 390);
+  return trialTileClusters.map(({ delay, bottom, marks }) => ({
+    delay,
+    marks: marks.map(([sourceX, sourceY, size]) => {
+      const onLeft = sourceX < 195;
+      const x = onLeft ? sourceX * scale : box.width - (390 - sourceX) * scale;
+      const y = bottom ? box.height - (844 - sourceY) : sourceY;
+      const extent = (size + 3) * .56 + 2;
+      const safe = (cx, cy) => protectedBounds.every(rect =>
+        cx + box.left + extent < rect.left - 6 || cx + box.left - extent > rect.right + 6 ||
+        cy + box.top + extent < rect.top - 6 || cy + box.top - extent - 5 > rect.bottom + 6
+      );
+      for (const dy of [0, 14, -14, 28, -28]) {
+        for (const inset of [0, 12, 24, 36]) {
+          const cx = Math.max(extent, Math.min(box.width - extent, x + (onLeft ? -inset : inset)));
+          const cy = y + dy;
+          if (cy >= extent && cy + extent <= box.height && safe(cx, cy)) return { x: cx, y: cy, size };
+        }
+      }
+      return null;
+    }),
+  }));
+}
+
+function paintTrialTiles(ctx, clusters, time, reduced) {
+  for (const [group, cluster] of clusters.entries()) {
+    for (const [index, mark] of cluster.marks.entries()) {
+      if (!mark) continue;
+      const arrival = reduced ? 1 : smoothTrialMotion((time - .03 - (index % 3) * .09 - group * .045) / .45);
+      const elapsed = time - trialAmbientStart - cluster.delay - (index % 5) * .1;
+      const local = (elapsed % trialAmbientPeriod + trialAmbientPeriod) % trialAmbientPeriod;
+      const pulse = reduced || time < trialAmbientStart ? 0 :
+        smoothTrialMotion(local / .48) * (1 - smoothTrialMotion((local - .82) / .59));
+      const color = (index + group * 2) % 4 === 0 ? trialPeach : trialBlue;
+      const { x, y, size } = mark;
+      const lift = index % 3 === 0 ? 5 * pulse : 0;
+      trialSquare(ctx, x, y - lift, size + 3 * pulse, color,
+        (.27 + (index % 4) * .055 + .50 * pulse) * arrival, index % 3 === 1, pulse * .10);
+    }
+  }
+}
+
+function trialWirePath(wire, canvasBox) {
+  const bounds = wire.getBoundingClientRect();
+  const radius = parseFloat(getComputedStyle(wire, "::before").borderBottomLeftRadius);
+  const middle = bounds.height / 2;
+  const endX = bounds.width - .5;
+  const points = [
+    [.5, -.5], [.5, middle - radius], [.5 + radius * .14, middle - radius * .5],
+    [.5 + radius * .5, middle - 1], [.5 + radius, middle],
+    [endX - radius, middle], [endX - radius * .43, middle + 1.2],
+    [endX - .5, middle + 3.7], [endX, middle + radius], [endX, bounds.height - .5],
+  ];
+  let distance = 0;
+  const path = points.map(([x, y], index) => {
+    if (index) distance += Math.hypot(x - points[index - 1][0], y - points[index - 1][1]);
+    return { x: x + bounds.left - canvasBox.left, y: y + bounds.top - canvasBox.top, distance };
+  });
+  return path;
+}
+
+function trialPointAt(path, progress) {
+  const distance = clampUnit(progress) * path.at(-1).distance;
+  const next = path.findIndex((point, index) => index && point.distance >= distance);
+  const start = path[next - 1];
+  const end = path[next];
+  const part = (distance - start.distance) / (end.distance - start.distance);
+  return { x: start.x + part * (end.x - start.x), y: start.y + part * (end.y - start.y) };
+}
+
+function paintTrialBeam(ctx, path, time) {
+  if (time < .10 || time > 1.09) return;
+  const progress = smoothTrialMotion((time - .10) / .86);
+  const weight = smoothTrialMotion((time - .10) / .12) * (1 - smoothTrialMotion((time - .95) / .14));
+  const head = trialPointAt(path, progress);
+  const tail = Math.min(progress, .53);
+  ctx.lineCap = "round";
+  for (let i = 0; i < 26; i++) {
+    const u = (i + 1) / 26;
+    const start = trialPointAt(path, progress - tail + i / 26 * tail);
+    const end = trialPointAt(path, progress - tail + u * tail);
+    ctx.beginPath();
+    ctx.moveTo(start.x, start.y);
+    ctx.lineTo(end.x, end.y);
+    ctx.strokeStyle = trialBlue;
+    ctx.lineWidth = 5 + 8 * u;
+    ctx.globalAlpha = weight * u * .25;
+    ctx.stroke();
+    ctx.strokeStyle = trialDeepBlue;
+    ctx.lineWidth = 1.3 + 4.2 * u;
+    ctx.globalAlpha = weight * u * .95;
+    ctx.stroke();
+  }
+  trialDisc(ctx, head.x, head.y, 9, trialBlue, weight * .25);
+  trialDisc(ctx, head.x, head.y, 5.8, trialDeepBlue, weight);
+  trialDisc(ctx, head.x, head.y, 2.4, "#fbfdff", weight);
+}
+
+function paintTrialBurst(ctx, target, time) {
+  if (time < .87 || time > 1.49) return;
+  const age = clampUnit((time - .87) / .62);
+  const reach = 1 - (1 - age) ** 3;
+  const strength = smoothTrialMotion(age / .09) * (1 - smoothTrialMotion((age - .46) / .54));
+  trialDisc(ctx, target.x, target.y, 8 + 8 * reach, trialBlue, strength * .22);
+  trialDisc(ctx, target.x, target.y, 6.7 - 2 * age, trialDeepBlue, strength * .94);
+  ctx.globalAlpha = strength * .87;
+  ctx.strokeStyle = trialBlue;
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  ctx.arc(target.x, target.y, 5 + 21 * reach, 0, Math.PI * 2);
+  ctx.stroke();
+  for (const [index, [angle, radius]] of trialParticles.entries()) {
+    const x = target.x + Math.cos(angle) * (6 + radius * reach);
+    const y = target.y + Math.sin(angle) * (6 + radius * reach);
+    const color = index % 3 === 0 ? trialPeach : trialBlue;
+    if (index % 2 === 0) trialSquare(ctx, x, y, 5.3 * (1 - age * .55), color, strength, false, angle + reach * .65);
+    else trialDisc(ctx, x, y, 2.3 * (1 - age * .60), color, strength);
+  }
+}
+
+function startTrialEffects(page) {
+  const ambient = page.querySelector(".a2-hero-ambient");
+  const beam = page.querySelector(".a2-hero-beam");
+  const wire = page.querySelector(".connection");
+  const ambientContext = ambient.getContext("2d");
+  const beamContext = beam.getContext("2d");
+  if (!ambientContext || !beamContext) return () => {};
+
+  const preference = matchMedia("(prefers-reduced-motion: reduce)");
+  let clusters, path, ambientBox, beamBox, beamProtection;
+  let frame = 0;
+  let started = null;
+  let endCleared = false;
+  let disposed = false;
+
+  function sizeCanvas(canvas, context) {
+    const box = canvas.getBoundingClientRect();
+    const scale = Math.min(devicePixelRatio || 1, 2);
+    canvas.width = Math.round(box.width * scale);
+    canvas.height = Math.round(box.height * scale);
+    context.setTransform(scale, 0, 0, scale, 0, 0);
+    return box;
+  }
+
+  function draw(time) {
+    ambientContext.clearRect(0, 0, ambientBox.width, ambientBox.height);
+    paintTrialTiles(ambientContext, clusters, time, preference.matches);
+    if (endCleared) return;
+    beamContext.clearRect(0, 0, beamBox.width, beamBox.height);
+    if (preference.matches || time >= trialAmbientStart) {
+      endCleared = true;
+      return;
+    }
+    beamContext.save();
+    beamContext.clip(beamProtection, "evenodd");
+    paintTrialBeam(beamContext, path, time);
+    paintTrialBurst(beamContext, path.at(-1), time);
+    beamContext.restore();
+  }
+
+  function measure() {
+    const pageTop = page.getBoundingClientRect().top;
+    const noteBottom = page.querySelector(".preview-note").getBoundingClientRect().bottom;
+    ambient.style.minHeight = Math.ceil(noteBottom - pageTop + 92) + "px";
+    ambientBox = sizeCanvas(ambient, ambientContext);
+    beamBox = sizeCanvas(beam, beamContext);
+    path = trialWirePath(wire, beamBox);
+    const protectedBounds = [
+      ...trialTextBounds(page, ".site-header, .hero h1 span, .hero p, .preview-note"),
+      ...[...page.querySelectorAll(".actions a")].map(node => node.getBoundingClientRect()),
+    ];
+    clusters = layoutTrialTiles(ambientBox, protectedBounds);
+    // Subtract the invitation content from the effect's drawing area.
+    beamProtection = new Path2D();
+    beamProtection.rect(0, 0, beamBox.width, beamBox.height);
+    for (const rect of trialTextBounds(page, ".invite-label, .invite-name h2, .tool-type")) {
+      const x = rect.left - beamBox.left - 2;
+      const y = rect.top - beamBox.top - 2;
+      beamProtection.rect(x, y, rect.width + 4, rect.height + 4);
+    }
+    draw(started === null ? 0 : (performance.now() - started) / 1000);
+  }
+
+  function animate(now) {
+    started ??= now;
+    draw((now - started) / 1000);
+    frame = requestAnimationFrame(animate);
+  }
+
+  function applyPreference() {
+    cancelAnimationFrame(frame);
+    started = null;
+    endCleared = false;
+    draw(0);
+    if (!preference.matches) frame = requestAnimationFrame(animate);
+  }
+
+  const resize = new ResizeObserver(measure);
+  measure();
+  applyPreference();
+  resize.observe(ambient);
+  resize.observe(wire);
+  resize.observe(page.querySelector(".trial-first"));
+  document.fonts.ready.then(() => { if (!disposed) measure(); });
+  preference.addEventListener("change", applyPreference);
+  return () => {
+    disposed = true;
+    cancelAnimationFrame(frame);
+    resize.disconnect();
+    preference.removeEventListener("change", applyPreference);
+  };
+}
+
+let stopTrialEffects;
 function drawReader(){
  if(feedbackInView()){
   root.innerHTML=a2Page("读者试用",`<div class="feedback-inner">
@@ -251,6 +534,7 @@ function drawReader(){
   </div>`,"detail-page");
  }else{
   root.innerHTML=a2Page("读者试用",readerHeading(reader)+readerInstructions(reader));
+  stopTrialEffects=startTrialEffects(root.querySelector('.a2-page'));
  }
 }
 const sampleText="甲：我每次读完访谈，只留下摘要，汇报时很难找回原话。\n乙：开会有人问结论从哪里来，我又从头翻了一遍逐字稿。\n丙：如果每句引用都有原文位置，我就能当场核对。\n丁：我习惯把会议安排在下午。";
@@ -260,6 +544,8 @@ function sample(){
   ?link("返回试用卡填写反馈",readerPath(slug,true)):"";
  return publicLayout("示例原工具",`<span class="sample-label">本地规则示例</span><h1>拾句 · 访谈证据摘录</h1><p>输入脱敏文字稿与结论，按文字重合度列出最多三句候选，供你回原文核对。材料仅在本页处理。</p><form id="extract">${field("transcript","访谈文字稿（每行一句）",sampleText,true,true,true,16000)}${field("claim","想核对的结论","研究者需要找回访谈原话，核对结论的来源。",true,true)}<div class="tools form-end"><button>查找候选原话</button>${returnLink}</div></form><div id="quotes" aria-live="polite"></div>`)}
 async function render(){
+ stopTrialEffects?.();
+ stopTrialEffects=undefined;
  const seq=++epoch,path=location.pathname,parts=location.hash.slice(1).split("/"),[v="home",id,arg]=parts;
  try{
   if(path==="/sample"){root.innerHTML=sample();return}
