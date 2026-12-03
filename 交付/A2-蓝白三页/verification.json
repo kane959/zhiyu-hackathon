@@ -1,249 +1,18 @@
 {
-  "browser": "158.0.8127.107",
-  "widths": [
-    {
-      "width": 320,
-      "height": 740,
-      "originalContentAndBounds": true,
-      "noHorizontalOverflow": true,
-      "marks": 43,
-      "keyboardFocus": true,
-      "visibleHitTargets": [
-        {
-          "height": 46,
-          "hit": true,
-          "color": "rgb(255, 255, 255)"
-        },
-        {
-          "height": 46,
-          "hit": true,
-          "color": "rgb(32, 51, 71)"
-        }
-      ]
-    },
-    {
-      "width": 375,
-      "height": 812,
-      "originalContentAndBounds": true,
-      "noHorizontalOverflow": true,
-      "marks": 43,
-      "keyboardFocus": true,
-      "visibleHitTargets": [
-        {
-          "height": 46,
-          "hit": true,
-          "color": "rgb(255, 255, 255)"
-        },
-        {
-          "height": 46,
-          "hit": true,
-          "color": "rgb(32, 51, 71)"
-        }
-      ]
-    },
-    {
-      "width": 390,
-      "height": 844,
-      "originalContentAndBounds": true,
-      "noHorizontalOverflow": true,
-      "marks": 43,
-      "keyboardFocus": true,
-      "visibleHitTargets": [
-        {
-          "height": 46,
-          "hit": true,
-          "color": "rgb(255, 255, 255)"
-        },
-        {
-          "height": 46,
-          "hit": true,
-          "color": "rgb(32, 51, 71)"
-        }
-      ]
-    },
-    {
-      "width": 414,
-      "height": 896,
-      "originalContentAndBounds": true,
-      "noHorizontalOverflow": true,
-      "marks": 43,
-      "keyboardFocus": true,
-      "visibleHitTargets": [
-        {
-          "height": 46,
-          "hit": true,
-          "color": "rgb(255, 255, 255)"
-        },
-        {
-          "height": 46,
-          "hit": true,
-          "color": "rgb(32, 51, 71)"
-        }
-      ]
-    },
-    {
-      "width": 768,
-      "height": 900,
-      "originalContentAndBounds": true,
-      "noHorizontalOverflow": true,
-      "marks": 43,
-      "keyboardFocus": true,
-      "visibleHitTargets": [
-        {
-          "height": 46,
-          "hit": true,
-          "color": "rgb(255, 255, 255)"
-        },
-        {
-          "height": 46,
-          "hit": true,
-          "color": "rgb(32, 51, 71)"
-        }
-      ]
-    },
-    {
-      "width": 1280,
-      "height": 900,
-      "originalContentAndBounds": true,
-      "noHorizontalOverflow": true,
-      "marks": 43,
-      "keyboardFocus": true,
-      "visibleHitTargets": [
-        {
-          "height": 46,
-          "hit": true,
-          "color": "rgb(255, 255, 255)"
-        },
-        {
-          "height": 46,
-          "hit": true,
-          "color": "rgb(32, 51, 71)"
-        }
-      ]
-    }
-  ],
-  "sidePages": [
-    {
-      "route": "/preview/feedback",
-      "staticModePixelsByteEqual": true,
-      "priorDecoration": true
-    },
-    {
-      "route": "/preview/dashboard",
-      "staticModePixelsByteEqual": true,
-      "priorDecoration": true
-    }
-  ],
-  "timeline": {
-    "390": {
-      "beam": [
-        {
-          "t": 360,
-          "positionAlongWire": [
-            8.665351547938485,
-            15.5
-          ],
-          "litPixels": 398
-        },
-        {
-          "t": 640,
-          "positionAlongWire": [
-            53.603879914864535,
-            15.5
-          ],
-          "litPixels": 685
-        },
-        {
-          "t": 960,
-          "positionAlongWire": [
-            71.5,
-            30.5
-          ],
-          "litPixels": 1123
-        }
-      ],
-      "burstParticles": 8,
-      "burstRings": 1,
-      "ambientStartsSeconds": 1.5,
-      "repeatedAfterSeconds": 6.4
-    },
-    "1280": {
-      "beam": [
-        {
-          "t": 360,
-          "positionAlongWire": [
-            8.665351547938485,
-            15.5
-          ],
-          "litPixels": 398
-        },
-        {
-          "t": 640,
-          "positionAlongWire": [
-            53.60387991486448,
-            15.5
-          ],
-          "litPixels": 685
-        },
-        {
-          "t": 960,
-          "positionAlongWire": [
-            71.5,
-            30.5
-          ],
-          "litPixels": 1123
-        }
-      ],
-      "burstParticles": 8,
-      "burstRings": 1,
-      "ambientStartsSeconds": 1.5,
-      "repeatedAfterSeconds": 6.4
-    }
+  "release": "2026-12-03 4196 读者链路定稿",
+  "localVisualAcceptance": {
+    "userConfirmed": "2026-12-03",
+    "pages": [
+      "试用首屏",
+      "拾句",
+      "新版返回反馈"
+    ]
   },
-  "reduced": [
-    {
-      "width": 390,
-      "visibleStaticSquares": 43,
-      "noFramesQueued": true,
-      "identicalScreenshots": true
-    },
-    {
-      "width": 1280,
-      "visibleStaticSquares": 43,
-      "noFramesQueued": true,
-      "identicalScreenshots": true
-    }
-  ],
-  "interactions": {
-    "toolOpened": true,
-    "toolReturnWorks": true,
-    "directFeedbackWorks": true,
-    "isolatedQA": true
-  },
-  "recording": {
-    "sha256": "80d26a4be7c46fc798c5480f6a97ba220ef0cc660b407c3ec760697d8705780e",
-    "durationSeconds": 11.52,
-    "stream": {
-      "codec_name": "h264",
-      "width": 390,
-      "height": 844,
-      "pix_fmt": "yuv420p",
-      "avg_frame_rate": "25/1",
-      "nb_read_frames": "288"
-    },
-    "file": "screenshots/方案A-首屏追光.mp4"
-  },
-  "release": "2026-12-02 A2 蓝灰＋杏桃与首屏追光",
-  "localAcceptance": {
-    "date": "2026-12-02",
-    "userConfirmedTrialPage": true,
-    "isolatedBrowserVerification": true
-  },
-  "runtimeSha256": {
-    "app/a2.css": "d062ba2bdab97073ff8644164425bf491ce8f1b5efca2e42870a9391add2842b",
-    "app/app.js": "4bc9618d8f702b69551b9a9e62d40d7a2c5cb87904ff63a02a15955b4d0e746c",
+  "sourceSha256": {
+    "app/a2.css": "4d8b7febfd2369a894153cac11381cdac615c7abc4cc8849d85f70bdf0f3e34a",
+    "app/app.js": "9b0fdd07ecf6cc82835bbf6dd73b9b314fce7edb6702f89fc1fd7c243858cb07",
     "app/fixtures.py": "3d56970b1d06da964a141d4959a26ed2314a0fd58bc09825d3ff1f4934f337d4",
-    "app/index.html": "82787ce378522133dc37e0f9537658129a491ad4d182d526050410ff2e157f10",
+    "app/index.html": "c82c80206bcd817e71fe616fd120cc6f680f860bad376da45e0d5decdd354742",
     "app/LICENSE": "f5ef395323a9726fa6af8796e73839f71186651d9321dd685353957fafc43419",
     "app/mark.svg": "cc87616c11da9ccd577c1662388a817c3ceee3c21de00cb0c1a45af9cf02765c",
     "app/matcher.py": "046e08937c1b1b4b36409ab2a6590fc5fd6e172c95c2fcc6b15f959554c4b274",
@@ -254,5 +23,34 @@
     "app/styles.css": "bd272494e86eeb67ab7e73c055e7688e733ae1f4780eda7bb33a346048bbac65",
     "card.json": "244e93543f198b26fd21adb5d9b8545f9538767a291fc5336e6a92120dc23f46",
     "preview.py": "45e24c61388085a489272ae76b55b87bcf08271aebcbd4ff83a3ab90baafed7a"
+  },
+  "localShijuVerification": {
+    "defaultOriginalOrdering": true,
+    "editedSourceBlankLines": true,
+    "repeatedTextAndNoMatch": true,
+    "clickAndKeyboardFocus": true,
+    "trialLookupsBeamBeforeHighlight": true,
+    "reducedMotionStatic": true,
+    "returnFeedback": true,
+    "qaDashboardReadback": true
+  },
+  "localFeedbackVerification": {
+    "viewports": [
+      390,
+      1440,
+      320
+    ],
+    "readback": true,
+    "newReceiptGlow": true,
+    "reloadOnlyCycles": true,
+    "reducedMotionStatic": true
+  },
+  "evidenceSha256": {
+    "screenshots/拾句-手机.png": "4187754e5d49a750c003962fb2157eb55d0619fabc3cb7ef6c3c10d5672ca52b",
+    "screenshots/拾句-桌面.png": "230e0b1c6add06d23203e93be8877f2684855eb435f62d066cc32fb3987faf6a",
+    "screenshots/新版回执-手机.png": "f25a0b61bdf149119827a730cfc020fdbca43af675ae7b3d479cdeb7b7168481",
+    "screenshots/新版回执-桌面.png": "336df5d25b992539d1d008bf3133ce21e57cd85b87fab044d2c97101b89681c4",
+    "screenshots/回执归档-浏览器实录.mp4": "b7491d21a8babf443cf652f18816b1c9313740580db6416c4f53f4467a5293c9",
+    "screenshots/方案A-首屏追光.mp4": "80d26a4be7c46fc798c5480f6a97ba220ef0cc660b407c3ec760697d8705780e"
   }
 }

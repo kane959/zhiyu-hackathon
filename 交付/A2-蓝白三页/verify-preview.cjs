@@ -184,7 +184,7 @@ async function visualChecks(browser) {
         ["选中文案", ".choice:has(:checked)", ".choice:has(:checked)"],
         ["选中轮廓", ".choice:has(:checked)", ".choice:has(:checked)", "borderTopColor", 3],
         ["输入文本", "#step", "#step"], ["输入边界", "#note", "#feedback", "borderTopColor", 3],
-        ["表单辅助文字", ".form-hint", "#feedback"], ["返回链接", ".back-link", ".a2-page"],
+        ["表单辅助文字", ".form-hint", "#feedback"], ["返回链接", ".back-link", "rgb(220, 232, 244)"],
         ["输入焦点", "#step", "#feedback", "outlineColor", 3],
         ["反馈按钮", ".form-submit", ".form-submit"],
       ]);
@@ -195,6 +195,25 @@ async function visualChecks(browser) {
   return context;
 }
 
+async function verifyArchivedReceipt(page, version) {
+  const receipt = page.locator(".receipt");
+  assert.equal(await receipt.locator(".feedback-archive-label").innerText(), "已归入 v" + version);
+  const colors = await receipt.evaluate(node => {
+    const style = getComputedStyle(node);
+    return [style.backgroundColor, style.color, style.borderTopColor];
+  });
+  assert.deepEqual(colors, ["rgb(255, 255, 255)", "rgb(34, 59, 86)", "rgb(180, 203, 238)"]);
+}
+
+async function verifyDashboardEntry(page, original, version, state) {
+  const exactNote = page.getByText(original, { exact: true });
+  const entry = page.locator(".feedback-entry").filter({ has: exactNote });
+  await entry.waitFor();
+  assert.equal(await entry.locator("blockquote").innerText(), original);
+  assert.equal(await entry.locator(".feedback-entry-head .small").innerText(), "v" + version);
+  assert.equal(await entry.locator(".state").innerText(), state);
+}
+
 async function openTool(page, returnFromTool) {
   const popup = page.waitForEvent("popup");
   const event = changed(page, "/open");
@@ -203,7 +222,16 @@ async function openTool(page, returnFromTool) {
   assert.equal((await event).status(), 200);
   await tool.getByRole("heading", { name: "拾句 · 访谈证据摘录" }).waitFor();
   await tool.getByRole("button", { name: "查找候选原话" }).click();
-  await tool.locator("#quotes li").filter({ hasText: "第 3 行" }).waitFor();
+  const candidate = tool.locator('#quotes .locate[data-line="3"]');
+  await candidate.click();
+  const original = tool.locator('#shiju-transcript [data-source="3"][data-selected="true"]');
+  await original.waitFor();
+  assert.equal(await candidate.getAttribute("aria-pressed"), "true");
+  assert.equal(await original.evaluate(row => row === document.activeElement), true);
+  const sentence = await original.locator(".source-text").innerText();
+  assert.equal(await candidate.locator("..").locator(".candidate-text").innerText(), sentence);
+  assert.equal(sentence, "丙：如果每句引用都有原文位置，我就能当场核对。");
+  report.shiju = { originalLine: 3, sentence, matchedCandidate: true, sourceFocused: true };
   if (returnFromTool) {
     await tool.getByRole("link", { name: "返回试用卡填写反馈" }).click();
     await feedback(tool).waitFor();
@@ -281,10 +309,13 @@ async function exerciseFlows(browser, context) {
   assert.equal((await getJSON(accepted)).receipt.status, "blocked");
   await blocked.getByText("反馈已收到 · 卡住了").waitFor();
   await measure(blocked, [["成功回执", ".receipt", ".receipt"]]);
-  await verifyStatusColor(blocked, ".receipt", "blocked");
+  await verifyArchivedReceipt(blocked, 1);
+  assert.equal(await blocked.locator("#reader-feedback.feedback-fresh-receipt").count(), 1);
   await blocked.reload();
   await blocked.getByText("反馈已收到 · 卡住了").waitFor();
   assert.equal(await blocked.locator("#feedback").count(), 0);
+  await verifyArchivedReceipt(blocked, 1);
+  assert.equal(await blocked.locator(".feedback-fresh-receipt").count(), 0);
 
   const replay = await getJSON(await context.request.post(accepted.url(), { data: acceptedPayload }));
   assert.deepEqual(replay.receipt, { submissionId: acceptedPayload.submissionId, status: "blocked" });
@@ -299,7 +330,7 @@ async function exerciseFlows(browser, context) {
   assert.equal(await note(duplicate).inputValue(), "【自动验收】不应产生第二条反馈。");
 
   await page.goto(origin + "/preview/dashboard");
-  await page.getByText(blockedNote, { exact: true }).waitFor();
+  await verifyDashboardEntry(page, blockedNote, 1, "卡住了");
   assert.deepEqual(await metrics(page), [3, 3, 1, 3]);
   const [, project] = new URL(page.url()).hash.split("/");
   assert.match(project, /^[\w-]+$/);
@@ -320,7 +351,7 @@ async function exerciseFlows(browser, context) {
   const done = await openTool(nextPage, true);
   await choices(done).nth(0).check();
   assert.equal(await step(done).isVisible(), false);
-  const doneNote = "【自动验收】做完了，找到的证据在原稿第 3 行。";
+  const doneNote = "【自动验收】做完了，原稿第 3 行：" + report.shiju.sentence;
   await note(done).fill(doneNote);
   const doneCommit = changed(done, "/feedback");
   await submit(done).click();
@@ -328,7 +359,8 @@ async function exerciseFlows(browser, context) {
   assert.equal(doneResponse.request().postDataJSON().step, "");
   assert.equal((await getJSON(doneResponse)).receipt.status, "done");
   await done.getByText("反馈已收到 · 做完了").waitFor();
-  await verifyStatusColor(done, ".receipt", "done");
+  await verifyArchivedReceipt(done, 2);
+  assert.equal(await done.locator("#reader-feedback.feedback-fresh-receipt").count(), 1);
   await done.screenshot({ path: path.join(screenshots, "04-反馈成功回执.png") });
 
   const versions = (await getJSON(await context.request.get(apiPath + "/results"))).versions;
@@ -350,17 +382,22 @@ async function exerciseFlows(browser, context) {
     assert.equal(await page.locator("#version").evaluate(el => el === document.activeElement), true);
   }
   await switchVersion(next.slug, doneNote, blockedNote, [1, 1, 1, 1]);
+  await verifyDashboardEntry(page, doneNote, 2, "自报做完");
   await switchVersion(current.slug, blockedNote, doneNote, [3, 3, 1, 3]);
+  await verifyDashboardEntry(page, blockedNote, 1, "卡住了");
+  report.readerRoundTrip = { sourceLine: report.shiju.originalLine, feedback: doneNote,
+    receiptVersion: 2, dashboardVersion: 2, dashboardVerbatimMatches: true, apiVerbatimMatches: true,
+    previousVersionFeedbackVersion: 1, versionFilterChecked: true };
   await switchVersion("", doneNote, null, [4, 4, 2, 4]);
   await page.getByText(blockedNote, { exact: true }).waitFor();
   assert.deepEqual(errors, []);
   report.flows.push(
-    "真实本地拾句工具查出第 3 行，两种返回路径",
+    "真实本地拾句定位原稿第 3 行，候选与原句一致，两种返回路径",
     "状态、卡住步骤和非空反馈的必填错误，校验期间 0 次提交请求",
     "一次浏览器连接失败后保留状态、步骤和原文，重载后同提交 ID 重试成功",
     "卡住和做完均提交 200、收到回执；重载读回既有回执",
     "同提交 ID 重放幂等，另标签新 ID 重复提交返回 409，计数无增量",
-    "v1、v2 与全部版本筛选的真实请求、原文、状态、四项计数和键盘焦点",
+    "v1、v2 回执与实收原文逐字核对，版本筛选、状态、四项计数和键盘焦点",
   );
   report.resultsByVersion = versions.map(v => ({
     version: v.version, visits: v.visits, opened: v.opened, completed: v.completed, feedback: v.feedback.length,
@@ -403,7 +440,7 @@ async function verifyPaletteFeedback(browser, context) {
     await submit(tab).click();
     assert.equal((await getJSON(await accepted)).receipt.status, state);
     await tab.getByText(state === "done" ? "反馈已收到 · 做完了" : "反馈已收到 · 卡住了").waitFor();
-    await verifyStatusColor(tab, ".receipt", state);
+    await verifyArchivedReceipt(tab, 1);
     await measure(tab, [[state + " 回执", ".receipt", ".receipt"]]);
     const filename = state === "done" ? "04-反馈成功回执.png" : "06-卡住反馈回执.png";
     await tab.screenshot({ path: path.join(screenshots, filename) });
@@ -485,18 +522,22 @@ async function verifyMotion(browser) {
     await page.waitForTimeout(250);
     assert.deepEqual(await page.screenshot(), first, "减少动态效果时首屏静止");
 
-    for (const [route, anchor] of [["/preview/feedback", "#feedback"], ["/preview/dashboard", "#version"]]) {
+    for (const [route, anchor, selector, animation, duration] of [
+      ["/preview/feedback", "#feedback", ".feedback-page", "feedback-cluster-cycle", 9200],
+      ["/preview/dashboard", "#version", ".a2-tiles", "a2-tile-wave", 9000],
+    ]) {
       await page.emulateMedia({ reducedMotion: "no-preference" });
       await page.goto(origin + route);
       await page.locator(anchor).waitFor();
-      const timings = await page.locator(".a2-tiles").evaluate(node => node.getAnimations({ subtree: true })
-        .filter(animation => animation.animationName === "a2-tile-wave").map(animation => animation.effect.getTiming().duration));
-      assert.ok(timings.length > 0 && timings.every(value => value === 9000), route);
+      const layer = page.locator(selector);
+      const timings = await layer.evaluate((node, animation) => node.getAnimations({ subtree: true })
+        .filter(effect => effect.animationName === animation).map(effect => effect.effect.getTiming().duration), animation);
+      assert.ok(timings.length > 0 && timings.every(value => value === duration), route);
       await page.emulateMedia({ reducedMotion: "reduce" });
-      assert.equal(await page.locator(".a2-tiles").evaluate(node => node.getAnimations({ subtree: true }).length), 0, route);
+      assert.equal(await layer.evaluate(node => node.getAnimations({ subtree: true }).length), 0, route);
     }
     report.motion = { trial: { beam: true, burstRings: 1, particles: 8, squares: 43, loopSeconds: 6.4 },
-      feedbackAndDashboardLoopSeconds: 9, reducedMotion: ["试用首屏", "返回反馈", "开发者看板"] };
+      feedbackLoopSeconds: 9.2, dashboardLoopSeconds: 9, reducedMotion: ["试用首屏", "返回反馈", "开发者看板"] };
   } finally {
     await context.close();
   }
@@ -525,7 +566,7 @@ async function verifyMotion(browser) {
     else await exerciseFlows(browser, context);
     await verifyMotion(browser);
     await fs.writeFile(path.join(screenshots, "verification.json"), JSON.stringify(report, null, 2) + "\n");
-    console.log("Motion: 6.4s trial, 9s on feedback and dashboard, reduced motion on all routes.");
+    console.log("Motion: 6.4s trial, 9.2s feedback, 9s dashboard, reduced motion checked.");
     console.log("PASS: " + report.viewport.length + " layouts, " + report.contrast.length + " contrast checks, " + report.flows.length + " flow groups.");
   } finally {
     await browser.close();
