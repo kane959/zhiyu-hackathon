@@ -1,27 +1,23 @@
-# 知遇 A2 蓝白三页演示
+# 知遇 A2 · 读者链路定稿
 
-2026-12-01 交付版。包含「拾句」试用首屏、返回反馈和开发者看板，采用统一的蓝白状态配色。首次启动生成一张合成试用卡和两条标记为「【演示】」的反馈。自测输入保存在同目录的 `local-data/`。
+2026-12-03 本地实装定稿。试用首屏保留追光与 6.4 秒亮格。「拾句」可按候选行号定位原稿并标亮。提交反馈后显示白色回执及实际归档版本，光点沿短连线抵达归档卡。
 
 ## 本地启动
 
-需要 Python 3.10 或更新版本。应用运行只依赖 Python 标准库。
+需要 Python 3.10 或更新版本。运行只依赖 Python 标准库。
 
-- Windows 双击 **启动蓝白三页预览.cmd**。也可以在当前目录运行 `py -3 preview.py --open`。
-- macOS 或 Linux 在当前目录运行 `python3 preview.py --open`。
-- 默认地址为 [试用首屏](http://127.0.0.1:4191/preview)、[返回反馈](http://127.0.0.1:4191/preview/feedback) 和 [开发者看板](http://127.0.0.1:4191/preview/dashboard)。如果已运行另一个本地副本，可用 `--port 4195` 指定其他端口，再按相同路径打开。按 Ctrl+C 停止服务。
+- Windows 双击 **启动蓝白三页预览.cmd**，也可运行 `py -3 preview.py --port 0 --open`。
+- macOS 或 Linux 运行 `python3 preview.py --port 0 --open`。
+- `--port 0` 会分配空闲端口。终端会打印浏览器入口。用同一地址加 `/preview/dashboard` 打开看板。按 Ctrl+C 停止服务。
 
-打开拾句，点「查找候选原话」，找到行号后返回。选「做完了」时写下找到的行号，选「卡住了」时补上卡在哪一步。提交后打开看板核对回执原文、状态和计数。一张卡的同一浏览器会话只保存一份反馈，换一个无痕会话可以体验另一条路径。
+首次普通启动生成合成试用卡和两条带「【演示】」标记的反馈。按「打开拾句试用」进入工具，查找候选原话并点击候选行号，等原稿行亮起。用工具页的「返回试用卡填写反馈」填写并提交，核对回执版本号，再在看板按该版本查看反馈原文。同一浏览器会话针对同一版本只保留一份反馈。普通自测数据保存在本目录的 `local-data/`。
 
-## 截图与复验
+## 录屏与复验
 
-[试用首屏](screenshots/01-试用首屏.png) · [返回反馈](screenshots/02-返回反馈.png) · [开发者看板](screenshots/03-开发者看板.png) · [蓝白状态对照](screenshots/蓝白状态对照.png)
+[试用首屏录屏](screenshots/方案A-首屏追光.mp4) · [拾句手机实拍](screenshots/拾句-手机.png) · [新版回执手机实拍](screenshots/新版回执-手机.png) · [归档实录](screenshots/回执归档-浏览器实录.mp4) · [定稿验收记录](verification.json)
 
-[浏览器验收结果](verification.json)覆盖两条反馈路径、必填、模拟断线后的草稿恢复、重复提交、版本筛选和六种宽度。截图与结果来自临时合成库。独立演示基于仓库提交 `ae0355c9e25365ed112e497b14fcdc32c7af0fd4` 的 A2 接口。包内保留原项目的授权声明。
+自动复验需要 Node.js 18+ 和 Playwright。可用 `npm install --no-save --no-package-lock playwright` 和 `npx playwright install chromium`，也可通过 `ZHIYU_PLAYWRIGHT` 和 `ZHIYU_CHROME` 使用现有安装。
 
-可选自动复验需要 Node.js 18+ 与 Playwright。在本目录运行 `npm install --no-save --no-package-lock playwright` 和 `npx playwright install chromium`。也可用环境变量 `ZHIYU_PLAYWRIGHT` 和 `ZHIYU_CHROME` 指定已安装的位置。用一个终端执行 `python preview.py --qa --port 4192`，再用另一个终端执行 `node verify-preview.cjs`。QA 输出写到 `qa-output/`。每次复验请重启一次临时库。
+在隔离临时库复验时，一个终端运行 `python preview.py --qa --port 4192`，另一个终端运行 `node verify-preview.cjs http://127.0.0.1:4192`。输出写到 `qa-output/`。若端口已占用，两条命令改用同一空闲端口。每次复验前重新启动临时库。
 
-## 队友提交
-
-1. 把 ZIP 解压到 [团队仓库](https://github.com/kane959/zhiyu-hackathon) 根目录，得到 `交付/A2-蓝白三页/`。
-2. 从最新 `main` 新建独立分支，建议命名 `codex/a2-blue-white-preview`。
-3. 试跑后提交 `交付/A2-蓝白三页/`，推送该分支并开草稿 PR。PR 可附上本目录的验收结果。`local-data/` 与 `qa-output/` 由目录内的 Git 忽略规则处理。
+应用接口基于提交 `ae0355c9e25365ed112e497b14fcdc32c7af0fd4`。仓库交付目录沿用 `交付/A2-蓝白三页/`。静态「知遇」字标轮廓来自 ZCOOL KuaiLe，随包附上游 [SIL OFL 1.1 与版权声明](licenses/ZCOOL-KuaiLe-OFL.txt)。

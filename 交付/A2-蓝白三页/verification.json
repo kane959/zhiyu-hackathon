@@ -1,503 +1,56 @@
 {
-  "viewport": [
-    {
-      "view": "开发者看板",
-      "width": 390,
-      "scrollWidth": 390,
-      "heading": {
-        "top": 81,
-        "bottom": 121,
-        "width": 340,
-        "height": 40
-      },
-      "control": {
-        "top": 218,
-        "bottom": 262,
-        "width": 57,
-        "height": 44
-      }
-    },
-    {
-      "view": "试用首屏",
-      "width": 390,
-      "scrollWidth": 390,
-      "heading": {
-        "top": 98,
-        "bottom": 194,
-        "width": 340,
-        "height": 96
-      },
-      "control": {
-        "top": 671,
-        "bottom": 717,
-        "width": 128,
-        "height": 46
-      }
-    },
-    {
-      "view": "返回反馈",
-      "width": 390,
-      "scrollWidth": 390,
-      "heading": {
-        "top": 85,
-        "bottom": 125,
-        "width": 340,
-        "height": 40
-      },
-      "control": {
-        "top": 573,
-        "bottom": 619,
-        "width": 304,
-        "height": 46
-      }
-    },
-    {
-      "view": "开发者看板",
-      "width": 320,
-      "scrollWidth": 320,
-      "heading": {
-        "top": 81,
-        "bottom": 121,
-        "width": 288,
-        "height": 40
-      },
-      "control": {
-        "top": 218,
-        "bottom": 262,
-        "width": 57,
-        "height": 44
-      }
-    },
-    {
-      "view": "试用首屏",
-      "width": 320,
-      "scrollWidth": 320,
-      "heading": {
-        "top": 98,
-        "bottom": 178,
-        "width": 288,
-        "height": 80
-      },
-      "control": {
-        "top": 655,
-        "bottom": 701,
-        "width": 128,
-        "height": 46
-      }
-    },
-    {
-      "view": "返回反馈",
-      "width": 320,
-      "scrollWidth": 320,
-      "heading": {
-        "top": 85,
-        "bottom": 125,
-        "width": 288,
-        "height": 40
-      },
-      "control": {
-        "top": 573,
-        "bottom": 619,
-        "width": 252,
-        "height": 46
-      }
-    },
-    {
-      "view": "开发者看板",
-      "width": 375,
-      "scrollWidth": 375,
-      "heading": {
-        "top": 81,
-        "bottom": 121,
-        "width": 325,
-        "height": 40
-      },
-      "control": {
-        "top": 218,
-        "bottom": 262,
-        "width": 57,
-        "height": 44
-      }
-    },
-    {
-      "view": "试用首屏",
-      "width": 375,
-      "scrollWidth": 375,
-      "heading": {
-        "top": 98,
-        "bottom": 190,
-        "width": 325,
-        "height": 92
-      },
-      "control": {
-        "top": 667,
-        "bottom": 713,
-        "width": 128,
-        "height": 46
-      }
-    },
-    {
-      "view": "返回反馈",
-      "width": 375,
-      "scrollWidth": 375,
-      "heading": {
-        "top": 85,
-        "bottom": 125,
-        "width": 325,
-        "height": 40
-      },
-      "control": {
-        "top": 573,
-        "bottom": 619,
-        "width": 289,
-        "height": 46
-      }
-    },
-    {
-      "view": "开发者看板",
-      "width": 414,
-      "scrollWidth": 414,
-      "heading": {
-        "top": 81,
-        "bottom": 121,
-        "width": 364,
-        "height": 40
-      },
-      "control": {
-        "top": 218,
-        "bottom": 262,
-        "width": 57,
-        "height": 44
-      }
-    },
-    {
-      "view": "试用首屏",
-      "width": 414,
-      "scrollWidth": 414,
-      "heading": {
-        "top": 98,
-        "bottom": 195,
-        "width": 364,
-        "height": 97
-      },
-      "control": {
-        "top": 672,
-        "bottom": 718,
-        "width": 128,
-        "height": 46
-      }
-    },
-    {
-      "view": "返回反馈",
-      "width": 414,
-      "scrollWidth": 414,
-      "heading": {
-        "top": 85,
-        "bottom": 125,
-        "width": 364,
-        "height": 40
-      },
-      "control": {
-        "top": 573,
-        "bottom": 619,
-        "width": 328,
-        "height": 46
-      }
-    },
-    {
-      "view": "开发者看板",
-      "width": 768,
-      "scrollWidth": 768,
-      "heading": {
-        "top": 81,
-        "bottom": 121,
-        "width": 430,
-        "height": 40
-      },
-      "control": {
-        "top": 218,
-        "bottom": 262,
-        "width": 57,
-        "height": 44
-      }
-    },
-    {
-      "view": "试用首屏",
-      "width": 768,
-      "scrollWidth": 768,
-      "heading": {
-        "top": 98,
-        "bottom": 195,
-        "width": 430,
-        "height": 97
-      },
-      "control": {
-        "top": 672,
-        "bottom": 718,
-        "width": 128,
-        "height": 46
-      }
-    },
-    {
-      "view": "返回反馈",
-      "width": 768,
-      "scrollWidth": 768,
-      "heading": {
-        "top": 85,
-        "bottom": 125,
-        "width": 430,
-        "height": 40
-      },
-      "control": {
-        "top": 573,
-        "bottom": 619,
-        "width": 394,
-        "height": 46
-      }
-    },
-    {
-      "view": "开发者看板",
-      "width": 1280,
-      "scrollWidth": 1280,
-      "heading": {
-        "top": 91,
-        "bottom": 131,
-        "width": 680,
-        "height": 40
-      },
-      "control": {
-        "top": 228,
-        "bottom": 272,
-        "width": 57,
-        "height": 44
-      }
-    },
-    {
-      "view": "试用首屏",
-      "width": 1280,
-      "scrollWidth": 1280,
-      "heading": {
-        "top": 108,
-        "bottom": 259,
-        "width": 928,
-        "height": 151
-      },
-      "control": {
-        "top": 741,
-        "bottom": 787,
-        "width": 128,
-        "height": 46
-      }
-    },
-    {
-      "view": "返回反馈",
-      "width": 1280,
-      "scrollWidth": 1280,
-      "heading": {
-        "top": 95,
-        "bottom": 135,
-        "width": 548,
-        "height": 40
-      },
-      "control": {
-        "top": 583,
-        "bottom": 629,
-        "width": 512,
-        "height": 46
-      }
-    }
-  ],
-  "contrast": [
-    {
-      "name": "计数标签",
-      "foreground": "rgb(83, 100, 119)",
-      "behind": "rgb(247, 250, 255)",
-      "ratio": 5.81,
-      "threshold": 4.5
-    },
-    {
-      "name": "计数",
-      "foreground": "rgb(35, 92, 152)",
-      "behind": "rgb(247, 250, 255)",
-      "ratio": 6.57,
-      "threshold": 4.5
-    },
-    {
-      "name": "反馈原文",
-      "foreground": "rgb(54, 72, 93)",
-      "behind": "rgb(255, 255, 255)",
-      "ratio": 9.37,
-      "threshold": 4.5
-    },
-    {
-      "name": "卡住标记",
-      "foreground": "rgb(28, 48, 70)",
-      "behind": "rgb(238, 244, 252)",
-      "ratio": 12.16,
-      "threshold": 4.5
-    },
-    {
-      "name": "做完标记",
-      "foreground": "rgb(28, 48, 70)",
-      "behind": "rgb(238, 244, 252)",
-      "ratio": 12.16,
-      "threshold": 4.5
-    },
-    {
-      "name": "筛选器边线",
-      "foreground": "rgb(127, 147, 173)",
-      "behind": "rgb(255, 255, 255)",
-      "ratio": 3.14,
-      "threshold": 3
-    },
-    {
-      "name": "筛选器焦点",
-      "foreground": "rgb(40, 94, 153)",
-      "behind": "rgb(255, 255, 255)",
-      "ratio": 6.66,
-      "threshold": 3
-    },
-    {
-      "name": "蓝色标题",
-      "foreground": "rgb(43, 96, 158)",
-      "behind": "rgb(240, 245, 252)",
-      "ratio": 5.86,
-      "threshold": 4.5
-    },
-    {
-      "name": "问题来源",
-      "foreground": "rgb(83, 100, 119)",
-      "behind": "rgb(237, 242, 247)",
-      "ratio": 5.39,
-      "threshold": 4.5
-    },
-    {
-      "name": "匹配理由",
-      "foreground": "rgb(54, 72, 93)",
-      "behind": "rgb(255, 255, 255)",
-      "ratio": 9.37,
-      "threshold": 4.5
-    },
-    {
-      "name": "高亮摘录",
-      "foreground": "rgb(54, 72, 93)",
-      "behind": "rgb(203, 221, 251)",
-      "ratio": 6.81,
-      "threshold": 4.5
-    },
-    {
-      "name": "主按钮",
-      "foreground": "rgb(255, 255, 255)",
-      "behind": "rgb(40, 94, 153)",
-      "ratio": 6.66,
-      "threshold": 4.5
-    },
-    {
-      "name": "次按钮",
-      "foreground": "rgb(48, 76, 112)",
-      "behind": "rgb(246, 249, 252)",
-      "ratio": 8.3,
-      "threshold": 4.5
-    },
-    {
-      "name": "主按钮焦点",
-      "foreground": "rgb(40, 94, 153)",
-      "behind": "rgb(242, 246, 252)",
-      "ratio": 6.14,
-      "threshold": 3
-    },
-    {
-      "name": "选中文案",
-      "foreground": "rgb(35, 92, 152)",
-      "behind": "rgb(231, 240, 251)",
-      "ratio": 5.97,
-      "threshold": 4.5
-    },
-    {
-      "name": "选中轮廓",
-      "foreground": "rgb(84, 123, 170)",
-      "behind": "rgb(231, 240, 251)",
-      "ratio": 3.81,
-      "threshold": 3
-    },
-    {
-      "name": "输入文本",
-      "foreground": "rgb(28, 48, 70)",
-      "behind": "rgb(252, 253, 255)",
-      "ratio": 13.22,
-      "threshold": 4.5
-    },
-    {
-      "name": "输入边界",
-      "foreground": "rgb(127, 147, 173)",
-      "behind": "rgb(255, 255, 255)",
-      "ratio": 3.14,
-      "threshold": 3
-    },
-    {
-      "name": "输入焦点",
-      "foreground": "rgb(40, 94, 153)",
-      "behind": "rgb(255, 255, 255)",
-      "ratio": 6.66,
-      "threshold": 3
-    },
-    {
-      "name": "反馈按钮",
-      "foreground": "rgb(255, 255, 255)",
-      "behind": "rgb(40, 94, 153)",
-      "ratio": 6.66,
-      "threshold": 4.5
-    },
-    {
-      "name": "失败提示",
-      "foreground": "rgb(28, 48, 70)",
-      "behind": "rgb(238, 244, 252)",
-      "ratio": 12.16,
-      "threshold": 4.5
-    },
-    {
-      "name": "成功回执",
-      "foreground": "rgb(28, 48, 70)",
-      "behind": "rgb(238, 244, 252)",
-      "ratio": 12.16,
-      "threshold": 4.5
-    }
-  ],
-  "flows": [
-    "真实本地拾句工具查出第 3 行，两种返回路径",
-    "状态、卡住步骤和非空反馈的必填错误，校验期间 0 次提交请求",
-    "一次浏览器连接失败后保留状态、步骤和原文，重载后同提交 ID 重试成功",
-    "卡住和做完均提交 200、收到回执；重载读回既有回执",
-    "同提交 ID 重放幂等，另标签新 ID 重复提交返回 409，计数无增量",
-    "v1、v2 与全部版本筛选的真实请求、原文、状态、四项计数和键盘焦点"
-  ],
-  "browser": {
-    "version": "158.0.8127.38",
-    "dashboardFonts": [
-      "Noto Sans SC"
-    ],
-    "readerFonts": [
-      "Noto Sans SC"
-    ],
-    "feedbackFonts": [
-      "Noto Sans SC"
+  "release": "2026-12-03 4196 读者链路定稿",
+  "localVisualAcceptance": {
+    "userConfirmed": "2026-12-03",
+    "pages": [
+      "试用首屏",
+      "拾句",
+      "新版返回反馈"
     ]
   },
-  "build": "ae0355c-blue-local",
-  "resultsByVersion": [
-    {
-      "version": 2,
-      "visits": 1,
-      "opened": 1,
-      "completed": 1,
-      "feedback": 1
-    },
-    {
-      "version": 1,
-      "visits": 3,
-      "opened": 3,
-      "completed": 1,
-      "feedback": 3
-    }
-  ]
+  "sourceSha256": {
+    "app/a2.css": "4d8b7febfd2369a894153cac11381cdac615c7abc4cc8849d85f70bdf0f3e34a",
+    "app/app.js": "9b0fdd07ecf6cc82835bbf6dd73b9b314fce7edb6702f89fc1fd7c243858cb07",
+    "app/fixtures.py": "3d56970b1d06da964a141d4959a26ed2314a0fd58bc09825d3ff1f4934f337d4",
+    "app/index.html": "c82c80206bcd817e71fe616fd120cc6f680f860bad376da45e0d5decdd354742",
+    "app/LICENSE": "f5ef395323a9726fa6af8796e73839f71186651d9321dd685353957fafc43419",
+    "app/mark.svg": "cc87616c11da9ccd577c1662388a817c3ceee3c21de00cb0c1a45af9cf02765c",
+    "app/matcher.py": "046e08937c1b1b4b36409ab2a6590fc5fd6e172c95c2fcc6b15f959554c4b274",
+    "app/recover.css": "8ce6f6e6786bf5e6f638ca79031a299945438264f0356c08eb5c80af999a0be0",
+    "app/recover.html": "44bafa5e5899d2a01cb9d769342984856a98bd435e69515ce7c9859f88dc004d",
+    "app/recover.js": "bc14dee5051bf9acef252c15824aeb84cc1c085d285b270d57ee21cd5bf6e7a6",
+    "app/server.py": "9dfe110a406eac94a56f98f932431c6c56343cc9a1bbb62f45b5ceaf0ab82510",
+    "app/styles.css": "bd272494e86eeb67ab7e73c055e7688e733ae1f4780eda7bb33a346048bbac65",
+    "card.json": "244e93543f198b26fd21adb5d9b8545f9538767a291fc5336e6a92120dc23f46",
+    "preview.py": "45e24c61388085a489272ae76b55b87bcf08271aebcbd4ff83a3ab90baafed7a"
+  },
+  "localShijuVerification": {
+    "defaultOriginalOrdering": true,
+    "editedSourceBlankLines": true,
+    "repeatedTextAndNoMatch": true,
+    "clickAndKeyboardFocus": true,
+    "trialLookupsBeamBeforeHighlight": true,
+    "reducedMotionStatic": true,
+    "returnFeedback": true,
+    "qaDashboardReadback": true
+  },
+  "localFeedbackVerification": {
+    "viewports": [
+      390,
+      1440,
+      320
+    ],
+    "readback": true,
+    "newReceiptGlow": true,
+    "reloadOnlyCycles": true,
+    "reducedMotionStatic": true
+  },
+  "evidenceSha256": {
+    "screenshots/拾句-手机.png": "4187754e5d49a750c003962fb2157eb55d0619fabc3cb7ef6c3c10d5672ca52b",
+    "screenshots/拾句-桌面.png": "230e0b1c6add06d23203e93be8877f2684855eb435f62d066cc32fb3987faf6a",
+    "screenshots/新版回执-手机.png": "f25a0b61bdf149119827a730cfc020fdbca43af675ae7b3d479cdeb7b7168481",
+    "screenshots/新版回执-桌面.png": "336df5d25b992539d1d008bf3133ce21e57cd85b87fab044d2c97101b89681c4",
+    "screenshots/回执归档-浏览器实录.mp4": "b7491d21a8babf443cf652f18816b1c9313740580db6416c4f53f4467a5293c9",
+    "screenshots/方案A-首屏追光.mp4": "80d26a4be7c46fc798c5480f6a97ba220ef0cc660b407c3ec760697d8705780e"
+  }
 }
