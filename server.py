@@ -549,6 +549,8 @@ class Handler(BaseHTTPRequestHandler):
     def static(self, path):
         assets = {
             "/styles.css": ("styles.css", "text/css"),
+            "/a2.css": ("a2.css", "text/css"),
+            "/a2-mark.svg": ("a2-mark.svg", "image/svg+xml"),
             "/app.js": ("app.js", "text/javascript"),
             "/mark.svg": ("mark.svg", "image/svg+xml"),
             "/recover.css": ("recover.css", "text/css"),

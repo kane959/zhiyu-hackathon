@@ -41,7 +41,7 @@ class FrontendContract(unittest.TestCase):
         self.assertIn("script-src 'self'", SERVER)
         self.assertNotRegex(HTML, r"<script(?![^>]*\bsrc=)",
                             "index.html 不应有内联脚本（会被 CSP 拦掉）")
-        self.assertIn('<script src="/app.js"', HTML)
+        self.assertRegex(HTML, r'<script src="/app\.js(?:\?[^"]*)?"')
 
     def test_fallback_uuid_shape_is_valid_v4(self):
         # 校验兜底里三个关键位操作：版本位 4、变体位 8-b、16 字节随机。
