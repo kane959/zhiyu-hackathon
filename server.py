@@ -574,7 +574,13 @@ class Handler(BaseHTTPRequestHandler):
             ck(bool(re.fullmatch(r"/(?:t|source)/[A-Za-z0-9_-]+", path)), 404, "页面不存在。")
             name, typ = "index.html", "text/html"
         cache = "public, max-age=300" if path.endswith((".css", ".js", ".svg")) else "no-store"
-        return self.respond(200, (ROOT / name).read_bytes(), typ + "; charset=utf-8", cache)
+        raw = (ROOT / name).read_bytes()
+        if name == "index.html":
+            # Fingerprint the stylesheet so a 5-minute browser cache can never
+            # serve stale CSS after a deploy (the reader page shares this HTML).
+            digest = hashlib.sha256((ROOT / "a2.css").read_bytes()).hexdigest()[:8]
+            raw = raw.replace(b'href="/a2.css"', f'href="/a2.css?v={digest}"'.encode())
+        return self.respond(200, raw, typ + "; charset=utf-8", cache)
 
     # --- api ---------------------------------------------------------------
 
@@ -593,7 +599,14 @@ class Handler(BaseHTTPRequestHandler):
                 for row in conn.execute("SELECT id,data FROM projects WHERE owner=? ORDER BY rowid DESC", (owner,))
             ]
             demo = conn.execute("SELECT 1 FROM meta WHERE k='demo_owner' AND v=?", (owner,)).fetchone()
-            return dict(projects=projects, example=EXAMPLE, mode="synthetic", liveStatus="not_configured", demoWorkspace=bool(demo))
+            return dict(
+                projects=projects,
+                example=EXAMPLE,
+                mode="synthetic",
+                liveStatus="not_configured",
+                demoWorkspace=bool(demo),
+                recoveryAvailable=True,
+            )
 
         if path == "/api/recovery" and post:
             owner = self.ident("dev", True)  # first visit to /recover must still work
@@ -609,7 +622,8 @@ class Handler(BaseHTTPRequestHandler):
             row = conn.execute("SELECT owner FROM recovery WHERE code_hash=?", (code_hash(normalized),)).fetchone()
             ck(row, 400, "恢复码无效。")
             owner = row[0]
-            conn.execute("UPDATE recovery SET last_used=? WHERE code_hash=?", (now(), code_hash(normalized)))
+            # One-time code: consume on success so a replayed code cannot re-enter.
+            conn.execute("DELETE FROM recovery WHERE code_hash=?", (code_hash(normalized),))
             self.pending.append(self.cookie("zhiyu_dev", owner))
             projects = [
                 dict(projectId=r[0], **json.loads(r[1]))

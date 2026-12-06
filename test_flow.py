@@ -55,7 +55,7 @@ class Flow(unittest.TestCase):
         self.other.call(p);self.other.call(p+"/feedback",dict(f,submissionId="another",status="done",step=""))
         self.assertEqual((stats()["visits"],stats()["opened"],stats()["completed"],len(stats()["feedback"])),(2,1,1,2))
     def test_saved_project_and_safe_tool_entry(self):
-        self.assertEqual(self.owner.call("workspace")["projects"][0]["task"],EXAMPLE["task"]);self.assertEqual(self.other.call("workspace")["projects"],[])
+        ws=self.owner.call("workspace");self.assertTrue(ws["recoveryAvailable"]);self.assertEqual(ws["projects"][0]["task"],EXAMPLE["task"]);self.assertEqual(self.other.call("workspace")["projects"],[])
         self.err(400,self.owner.call,"projects",dict(EXAMPLE,url="data:text/plain,no"))
         self.assertTrue(server.DB.is_file());server.init();self.assertEqual(self.owner.call(self.path)["project"]["name"],EXAMPLE["name"])
     def test_project_create_and_update_accept_max_unicode_fields(self):
