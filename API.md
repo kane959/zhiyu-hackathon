@@ -4,7 +4,7 @@
 
 | 方法与路径 | 请求或响应 |
 | --- | --- |
-| GET /api/workspace | projects、example、mode=synthetic、liveStatus=not_configured |
+| GET /api/workspace | projects、example、mode=synthetic、liveStatus=not_configured、recoveryAvailable=true、demoWorkspace=bool |
 | POST /api/projects | name、url、audience、material、task、output、limits；带 projectId 为更新。返回已保存项目 |
 | GET /api/projects/:id | project、最新 run 或 null、历史 cards（含 active、publishedAt、runId、candidateId） |
 | POST /api/projects/:id/runs | requestId、mode=synthetic/live；相同项目与 requestId 去重，切换 mode 返回 409 |
@@ -73,7 +73,7 @@ B1 接真实检索时替换该函数体即可，路由、存储、前端都不�
 | --- | --- | --- |
 | GET /api/health | 无 | `{ok, version, db, time}`；数据库不可用时 503。供监控与版本核对 |
 | POST /api/recovery | 开发者会话 | 生成或轮换恢复码，响应 `{code:"ZY-XXXX-XXXX"}`，明文只出现这一次；同一工作区只保留一个有效码 |
-| POST /api/recovery/claim | 无 | 请求 `{code}`；成功返回 `{ok, projects}` 并下发开发者 Cookie。认领限 5 次/分钟/IP |
+| POST /api/recovery/claim | 无 | 请求 `{code}`；成功返回 `{ok, projects}` 并下发开发者 Cookie。一次性：认领成功后该码立即失效，重放返回 400。认领限 5 次/分钟/IP |
 
 独立页面 `/recover` 提供两个入口：粘贴恢复码进入原工作区，或在当前浏览器生成新码。页面由后端直接提供，不依赖 `app.js`。
 
