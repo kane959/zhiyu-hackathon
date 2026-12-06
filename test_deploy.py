@@ -209,6 +209,9 @@ class Deploy(unittest.TestCase):
         self.assertEqual(len(restored["projects"]), 1)
         detail = other.call(f"projects/{self.pid}")
         self.assertEqual(detail["project"]["name"], EXAMPLE["name"])
+        # A claimed code is consumed: replay must be rejected.
+        replay = Client(self.base)
+        self.assertEqual(self.status_of(replay.call, "recovery/claim", {"code": code}), 400)
 
     def test_health_needs_no_cookie(self):
         fresh = Client(self.base)
@@ -216,6 +219,14 @@ class Deploy(unittest.TestCase):
         self.assertTrue(body["ok"])
         self.assertEqual(body["db"], "ok")
         self.assertIn("version", body)
+
+    def test_index_html_fingerprints_stylesheet(self):
+        import hashlib
+        with urllib.request.urlopen(self.base + "/", timeout=5) as resp:
+            html = resp.read().decode("utf-8")
+        self.assertRegex(html, r'href="/a2\.css\?v=[0-9a-f]{8}"')
+        digest = hashlib.sha256((server.ROOT / "a2.css").read_bytes()).hexdigest()[:8]
+        self.assertIn(f'href="/a2.css?v={digest}"', html)
 
     def test_demo_seed_steps_carry_no_list_markers(self):
         """The card renderer wraps each line in <ol><li>; a prefix would show "1. 1. ..."."""
@@ -394,8 +405,10 @@ class WatchScript(unittest.TestCase):
             probe = subprocess.run(["bash", "--version"], capture_output=True, timeout=10)
         except (OSError, subprocess.SubprocessError):
             self.skipTest("没有 bash，跳过 shell 脚本行为检查")
-        if probe.returncode != 0:
-            self.skipTest("bash 不可用")
+        # A WSL shim without a distro exits 0 but emits undecodable UTF-16 text;
+        # requiring the real banner in stdout keeps this from failing the suite.
+        if probe.returncode != 0 or b"bash" not in (probe.stdout or b"").lower():
+            self.skipTest("bash 不可用或非真实 bash（WSL shim 无发行版）")
         self.rel = Path("var") / f"wbtest-{os.getpid()}"
         (self.ROOT / self.rel).mkdir(parents=True, exist_ok=True)
         self.addCleanup(shutil.rmtree, self.ROOT / self.rel, True)
@@ -475,9 +488,14 @@ class PreflightPlaintextOrigin(unittest.TestCase):
 
     def setUp(self):
         try:
-            subprocess.run(["bash", "--version"], capture_output=True, timeout=10)
+            probe = subprocess.run(["bash", "--version"], capture_output=True, timeout=10)
         except (OSError, subprocess.SubprocessError):
             self.skipTest("没有 bash，跳过 preflight 行为检查")
+        # Real bash prints a GNU bash banner. A bare WSL shim with no distro
+        # returns 0 but outputs undecodable text, which used to crash the reader
+        # thread and make .stdout None in the tests below.
+        if probe.returncode != 0 or b"bash" not in (probe.stdout or b"").lower():
+            self.skipTest("bash 不可用或非真实 bash（WSL shim 无发行版）")
         self.rel = Path("var") / f"pfplain-{os.getpid()}"
         (self.ROOT / self.rel).mkdir(parents=True, exist_ok=True)
         self.addCleanup(shutil.rmtree, self.ROOT / self.rel, True)
