@@ -327,14 +327,15 @@ def group_guards(base):
         client.call("projects", PROJECT, headers={"Content-Type": "text/plain"}, expect=415)
 
     def oversize():
-        client.call("projects", {"name": "x" * 30000}, expect=413)
+        client.call("projects", {"name": "x" * (192 * 1024)}, expect=413)
+        client.call("recovery/claim", {"code": "x" * 24_000}, expect=413)
 
     def bad_origin():
         client.call("projects", PROJECT, headers={"Origin": "https://evil.test"}, expect=403)
 
     check("Host 白名单拦截", host)
     check("非 JSON → 415", content_type)
-    check("超 24 KB → 413", oversize)
+    check("超过登记与通用请求体上限 → 413", oversize)
     check("跨站 Origin → 403", bad_origin)
 
 

@@ -28,6 +28,11 @@ DB = Path(os.environ.get("ZHIYU_DB", ROOT / "var" / "zhiyu.sqlite3"))
 CODE_ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ"
 READ_WINDOWS = {}  # in-memory read counter: {(ip, minute): count}
 WRITE_LOCK = threading.Lock()  # SQLite allows one writer; serialize writes in-process
+MAX_REQUEST_BYTES = 24_000
+PROJECT_FIELD_LIMIT = 2_000
+# Seven fields at 2,000 code points each need up to 168,000 bytes when
+# supplementary characters are JSON-escaped. Leave space for keys and projectId.
+MAX_PROJECT_REQUEST_BYTES = 192 * 1024
 
 
 # --- configuration ---------------------------------------------------------
@@ -330,9 +335,11 @@ def fields(payload, keys, maxlen=2000, optional=()):
     out = {}
     for key in keys:
         value = payload.get(key, "")
-        ok = isinstance(value, str) and len(value.strip()) <= maxlen and (value.strip() or key in optional)
-        ck(ok, 400, "请检查字段：" + key)
-        out[key] = value.strip()
+        ck(isinstance(value, str), 400, "请检查字段：" + key)
+        value = value.strip()
+        ck(len(value) <= maxlen, 400, f"字段 {key} 最多 {maxlen} 字。")
+        ck(value or key in optional, 400, "请检查字段：" + key)
+        out[key] = value
     return out
 
 
@@ -513,7 +520,9 @@ class Handler(BaseHTTPRequestHandler):
                 ck(not origin or origin.rstrip("/") == expected or (not expected and same_host), 403, "来源不匹配。")
                 ck(self.headers.get_content_type() == "application/json", 415, "需要 JSON 请求。")
                 length = int(self.headers.get("Content-Length", "0"))
-                ck(0 < length <= 24000, 413, "请求内容过大或为空。")
+                limit = MAX_PROJECT_REQUEST_BYTES if path == "/api/projects" else MAX_REQUEST_BYTES
+                ck(length > 0, 413, "请求内容不能为空。")
+                ck(length <= limit, 413, f"请求内容过大（最多 {limit} 字节）。请缩短输入后重试。")
                 self._body_consumed = True
                 payload = json.loads(self.rfile.read(length))
                 ck(isinstance(payload, dict), 400, "请求格式不正确。")
@@ -609,7 +618,7 @@ class Handler(BaseHTTPRequestHandler):
             return dict(ok=True, projects=projects)
 
         if path == "/api/projects" and post:
-            project = fields(body, EXAMPLE.keys(), optional=("limits",))
+            project = fields(body, EXAMPLE.keys(), PROJECT_FIELD_LIMIT, optional=("limits",))
             tool_url(project["url"])
             owner = self.ident("dev")
             pid = body.get("projectId")

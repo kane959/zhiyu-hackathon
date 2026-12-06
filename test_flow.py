@@ -1,4 +1,5 @@
 """Functional tests over actual HTTP using an isolated SQLite file and cookie jars."""
+import http.client
 import http.cookiejar, json, socket, tempfile, threading, unittest, urllib.request, urllib.error
 from pathlib import Path
 import server
@@ -57,6 +58,33 @@ class Flow(unittest.TestCase):
         self.assertEqual(self.owner.call("workspace")["projects"][0]["task"],EXAMPLE["task"]);self.assertEqual(self.other.call("workspace")["projects"],[])
         self.err(400,self.owner.call,"projects",dict(EXAMPLE,url="data:text/plain,no"))
         self.assertTrue(server.DB.is_file());server.init();self.assertEqual(self.owner.call(self.path)["project"]["name"],EXAMPLE["name"])
+    def test_project_create_and_update_accept_max_unicode_fields(self):
+        def project_with(character):
+            values = {key: character * 2000 for key in EXAMPLE}
+            prefix = "https://example.com/"
+            values["url"] = prefix + character * (2000 - len(prefix))
+            return values
+
+        chinese = project_with("访")
+        created = self.owner.call("projects", chinese)
+        pid = created["projectId"]
+        self.assertEqual(created, dict(chinese, projectId=pid))
+        updated = project_with("🙂")
+        # Client.call uses JSON's ASCII escapes, the largest valid wire encoding.
+        self.assertEqual(self.owner.call("projects", dict(updated, projectId=pid)),
+                         dict(updated, projectId=pid))
+        self.assertEqual(self.owner.call("projects/" + pid)["project"], updated)
+
+    def test_project_field_too_long_is_rejected_without_updating(self):
+        draft = dict(EXAMPLE, material="访" * 2001)
+        for update in ({}, {"projectId": self.pid}):
+            with self.assertRaises(urllib.error.HTTPError) as caught:
+                self.owner.call("projects", dict(draft, **update))
+            with caught.exception as response:
+                self.assertEqual(response.code, 400)
+                self.assertIn("2000 字", json.load(response)["error"])
+        self.assertEqual(self.owner.call(self.path)["project"], EXAMPLE)
+
     def test_early_4xx_consumes_large_body(self):
         # A 512 KiB body exceeds the loopback socket buffers, so an early
         # 413/415 that replies without reading the body resets the connection
@@ -69,17 +97,24 @@ class Flow(unittest.TestCase):
         expect=415;send({"Content-Type":"text/plain"})
         # Raw socket proves the body is consumed before the early error is
         # written: with the old code the 413 arrives while only 100 of the
-        # declared 30000 bytes have been sent.
+        # declared bytes have been sent.
+        body_length = server.MAX_PROJECT_REQUEST_BYTES + 1
         with socket.create_connection(("127.0.0.1",self.host.server_port),timeout=5) as sock:
             head=(f"POST /api/projects HTTP/1.1\r\nHost: 127.0.0.1:{self.host.server_port}\r\n"
-                  "Content-Type: application/json\r\nContent-Length: 30000\r\n\r\n").encode()
+                  f"Content-Type: application/json\r\nContent-Length: {body_length}\r\n\r\n").encode()
             sock.sendall(head+b"x"*100)
             sock.settimeout(0.4)
             try:early=sock.recv(64)
             except socket.timeout:early=b""
             self.assertFalse(early,"服务端未读完请求体就提前返回错误")
             sock.settimeout(5)
-            sock.sendall(b"x"*(30000-100))
-            self.assertIn(b" 413 ",sock.recv(256).split(b"\r\n")[0])
+            sock.sendall(b"x" * (body_length - 100))
+            response = http.client.HTTPResponse(sock)
+            try:
+                response.begin()
+                self.assertEqual(response.status, 413)
+                self.assertIn(str(server.MAX_PROJECT_REQUEST_BYTES), json.load(response)["error"])
+            finally:
+                response.close()
 
 if __name__=="__main__":unittest.main(verbosity=2)
