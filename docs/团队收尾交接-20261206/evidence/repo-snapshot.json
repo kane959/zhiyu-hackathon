@@ -1,0 +1,18 @@
+{
+  "handoffId": "PH-20261206-ZHIYU-TEAM-CLOSEOUT-01",
+  "checkedAtUtc": "2026-12-06T17:17:53.084001+00:00",
+  "checkedAtNewYork": "2026-12-06T12:17:53.084001-05:00",
+  "repository": "https://github.com/kane959/zhiyu-hackathon",
+  "applicationBaseline": "1f76272e170d673f387b91d3de57fdf54b06f043",
+  "applicationTree": "fd02a8d484456d9219d3fd2d97a34a49a7ff34f6",
+  "mergedPRs": [
+    9,
+    10,
+    11,
+    12
+  ],
+  "b1RepositoryDelivery": "not_found_at_snapshot",
+  "b1LocalProgress": "user_reported_Windows_debugging_not_independently_verified",
+  "teamAcceptance": "waiting_for_teammates_to_confirm_takeover",
+  "remoteChangesInThisPreparation": false
+}

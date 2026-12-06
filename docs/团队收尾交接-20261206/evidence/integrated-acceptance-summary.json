@@ -1,0 +1,179 @@
+{
+  "sourceArtifact": "整合主分支定向验收.json",
+  "sourceArtifactSha256": "13dad3e30f43a07a137daa4d81364f26500048b15fedfd2038b70c1828b86a64",
+  "evidenceType": "reused_local_acceptance_not_rerun_during_packaging",
+  "testedCommit": "1f76272e170d673f387b91d3de57fdf54b06f043",
+  "browser": "158.0.8127.108",
+  "isolated": true,
+  "realSearch": false,
+  "recovery": {
+    "recoveryAvailable": true,
+    "entryAndRecoveryCss": true,
+    "restoredSameProject": true,
+    "firstClaim": 200,
+    "independentReplay": 400,
+    "replayDidNotEnterWorkspace": true,
+    "concurrentClaimStatuses": [
+      200,
+      400
+    ]
+  },
+  "a1": {
+    "states": [
+      "not_configured",
+      "rate_limited",
+      "timeout",
+      "upstream_error",
+      "empty",
+      "success"
+    ],
+    "retry": {
+      "distinctRuns": 6,
+      "requestIdReplaySameRun": true,
+      "crossModeHttp": 409
+    },
+    "publishRejected": {
+      "待核实": 400,
+      "排除": 400
+    },
+    "pageErrors": []
+  },
+  "transport": {
+    "bothButtonsRestored": true,
+    "registrationUnchanged": true
+  },
+  "pendingNavigation": {
+    "keptUnsavedEditor": true,
+    "syntheticRetrySameProject": true
+  },
+  "a2": {
+    "readerWidth": 390,
+    "linkedSourceLine": 3,
+    "sameCardReturn": true,
+    "receiptSurvivesReload": true,
+    "cardVersion": 1,
+    "counts": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "pageErrors": []
+  },
+  "css": {
+    "build": "1f76272e170d673f387b91d3de57fdf54b06f043",
+    "sha256": "0ee3d98cff901f6f840498c40f2e0ed88173a761279b6508f735c86fa44ffc73",
+    "fingerprintHref": "/a2.css?v=0ee3d98c",
+    "plainSelectors": true,
+    "viewportChecks": {
+      "390": {
+        "reader": {
+          "width": 390,
+          "scrollWidth": 390,
+          "layout": "block",
+          "pageWidth": 390,
+          "actionHeight": 46,
+          "actionWidth": 128,
+          "buttonColor": "rgb(40, 92, 168)",
+          "actionInViewport": true,
+          "cssParsed": true
+        },
+        "sample": {
+          "width": 390,
+          "scrollWidth": 390,
+          "layout": "block",
+          "pageWidth": 390,
+          "actionHeight": 44,
+          "actionWidth": 112,
+          "buttonColor": "rgb(45, 95, 170)",
+          "actionInViewport": true,
+          "cssParsed": true
+        },
+        "feedback": {
+          "width": 390,
+          "scrollWidth": 390,
+          "layout": "block",
+          "pageWidth": 390,
+          "actionHeight": 46,
+          "actionWidth": 304,
+          "buttonColor": "rgb(40, 92, 168)",
+          "actionInViewport": true,
+          "cssParsed": true
+        },
+        "workbench": {
+          "width": 390,
+          "scrollWidth": 390,
+          "layout": "block",
+          "pageWidth": 390,
+          "actionHeight": 44,
+          "actionWidth": 156,
+          "buttonColor": "rgb(34, 91, 70)",
+          "actionInViewport": true,
+          "cssParsed": true
+        }
+      },
+      "1280": {
+        "reader": {
+          "width": 1280,
+          "scrollWidth": 1280,
+          "layout": "block",
+          "pageWidth": 1040,
+          "actionHeight": 46,
+          "actionWidth": 128,
+          "buttonColor": "rgb(40, 92, 168)",
+          "actionInViewport": true,
+          "cssParsed": true
+        },
+        "sample": {
+          "width": 1280,
+          "scrollWidth": 1280,
+          "layout": "block",
+          "pageWidth": 1280,
+          "actionHeight": 44,
+          "actionWidth": 112,
+          "buttonColor": "rgb(45, 95, 170)",
+          "actionInViewport": true,
+          "cssParsed": true
+        },
+        "feedback": {
+          "width": 1280,
+          "scrollWidth": 1280,
+          "layout": "block",
+          "pageWidth": 660,
+          "actionHeight": 46,
+          "actionWidth": 512,
+          "buttonColor": "rgb(40, 92, 168)",
+          "actionInViewport": true,
+          "cssParsed": true
+        },
+        "workbench": {
+          "width": 1280,
+          "scrollWidth": 1280,
+          "layout": "grid",
+          "pageWidth": 1280,
+          "actionHeight": 40,
+          "actionWidth": 156,
+          "buttonColor": "rgb(34, 91, 70)",
+          "actionInViewport": true,
+          "cssParsed": true
+        }
+      }
+    }
+  },
+  "targetedTests": {
+    "passed": 14,
+    "targeted": [
+      "test_deploy.Deploy.test_recovery_round_trip",
+      "test_deploy.Deploy.test_index_html_fingerprints_stylesheet",
+      "test_flow.Flow.test_saved_project_and_safe_tool_entry",
+      "test_frontend_contract",
+      "test_matcher"
+    ]
+  },
+  "olderRegressionReused": {
+    "pythonPassed": 77,
+    "windowsBashSkipped": 5,
+    "httpBlackboxPassed": 30,
+    "rerunDuringPackaging": false
+  }
+}

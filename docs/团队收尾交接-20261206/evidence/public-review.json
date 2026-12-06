@@ -1,0 +1,66 @@
+{
+  "checkedAtUtc": "2026-12-06T17:17:53.084001+00:00",
+  "baseUrl": "https://47.238.166.8.sslip.io",
+  "method": "GET only; Cache-Control no-cache; Accept-Encoding identity; certificate verification enabled",
+  "currentPublicRequests": [
+    {
+      "path": "/api/health",
+      "status": 200,
+      "bytes": 92,
+      "body": {
+        "ok": true,
+        "version": "07f1225ea43b7140f17253b72da72d310ee97da5",
+        "db": "ok",
+        "time": 1796577475
+      }
+    },
+    {
+      "path": "/app.js",
+      "status": 200,
+      "bytes": 56024,
+      "sha256": "1fbbb069eeca4cc382e03baad86ca31b5d76b27870bd0df077957b4e0be60e6a",
+      "contentEncoding": null
+    },
+    {
+      "path": "/a2.css",
+      "status": 200,
+      "bytes": 46738,
+      "sha256": "4d8b7febfd2369a894153cac11381cdac615c7abc4cc8849d85f70bdf0f3e34a",
+      "contentEncoding": null
+    },
+    {
+      "path": "/styles.css",
+      "status": 200,
+      "bytes": 8888,
+      "sha256": "d1df4cac5f304ed438b4217fe8e0502d62967ea9ce57cda879d05da1cdbbc505",
+      "contentEncoding": null
+    },
+    {
+      "path": "/a2-mark.svg",
+      "status": 200,
+      "bytes": 304,
+      "sha256": "cc87616c11da9ccd577c1662388a817c3ceee3c21de00cb0c1a45af9cf02765c",
+      "contentEncoding": null
+    }
+  ],
+  "historicalReaderAudit": {
+    "checkedAtUtc": "2026-12-06T14:54:38Z",
+    "source": "Codex independent review in WorkBuddy update return section 11",
+    "mode": "synthetic",
+    "version": 2,
+    "counts": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "uniqueDone": true,
+    "verbatimFeedbackMatched": true,
+    "recheckedInThisPreparation": false
+  },
+  "limits": [
+    "No reader card page opened in this preparation",
+    "No feedback or project creation requests",
+    "Server rollback files not independently inspected; backup and restore claims remain deployer-reported"
+  ]
+}
