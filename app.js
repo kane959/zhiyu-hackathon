@@ -74,25 +74,46 @@ const prep=()=>`<p class="empty">先登记工具，告诉知遇它接收什么�
 function home(){
  return head("开发者工作台","为你的工具找到一个合适的试用场景。",link("＋ 登记自己的工具",href("edit","new"),""))+
  `<section class="board"><div class="board-copy"><h2>让工具遇见<br>需要它的人。</h2><p class="sub">拿访谈摘录工具「拾句」试一次：找到需要核对原话的读者，给他一张能照着做的试用卡。</p>${btn("试跑访谈稿示例　→","example")}</div><figure class="folio"><figcaption class="row spread"><b>场景摘录</b><span class="sample-label">合成样例</span></figcaption><blockquote><span class="qmark">“</span>我已经有了逐字稿和初步结论，想回到受访者的原话逐句核对，而不是再要一份摘要。</blockquote><p class="small">材料：访谈文字稿　 /　 任务：核对引文</p></figure></section>
- <p class="band"><a href="/recover">恢复或管理工作区恢复码 →</a></p><div class="band grid"><section class="box"><div class="bandhead"><h2>我的工具</h2><span class="small">${ws.projects.length} 个项目</span></div>${ws.projects.length?ws.projects.map(p=>`<div class="project-row"><a href="${href("match",p.projectId)}">${esc(p.name)} →</a><p class="small">${esc(p.task)}</p></div>`).join(""):`<p class="empty">还没有登记工具。可以从上面的示例走一遍，再换成自己的项目。</p>`}</section><aside class="box quietbox"><h2>一张试用卡怎么用</h2><ol class="process"><li>开发者核对场景与原文证据。</li><li>读者带上材料，到原工具试用。</li><li>返回写下做完了，还是卡在哪一步。</li></ol><p class="small">当前场景为合成文本。知乎官方检索及模型尚未配置。</p></aside></div>`;
+ <p class="band"><a href="/recover">恢复或管理工作区恢复码 →</a></p><div class="band grid"><section class="box"><div class="bandhead"><h2>我的工具</h2><span class="small">${ws.projects.length} 个项目</span></div>${ws.projects.length?ws.projects.map(p=>`<div class="project-row"><a href="${href("match",p.projectId)}">${esc(p.name)} →</a><p class="small">${esc(p.task)}</p></div>`).join(""):`<p class="empty">还没有登记工具。可以从上面的示例走一遍，再换成自己的项目。</p>`}</section><aside class="box quietbox"><h2>一张试用卡怎么用</h2><ol class="process"><li>开发者核对场景与原文证据。</li><li>读者带上材料，到原工具试用。</li><li>返回写下做完了，还是卡在哪一步。</li></ol><p class="small">可运行本地样例，也可在场景匹配页检查真实检索状态。</p></aside></div>`;
 }
 function edit(id){
  const p=id==="new"?{}:(current()||{});
  const fields=projectFields.map(({key,label,area,wide,required})=>field(key,label,p[key],area,wide,required,null)).join("");
  return head(p.projectId?"编辑工具登记":"登记自己的工具","按读者实际能做的一件事来写。")+`<form id="project" class="box"><p class="hint">每项最多 ${PROJECT_FIELD_LIMIT} 字。工具入口请填写完整的 http 或 https 网址，本机示例可填 /sample。</p><div class="formgrid">${fields}</div><div class="tools form-end"><button>保存并查看场景</button>${link("返回工作台","#home")}</div><div class="formalert" id="alert" role="alert"></div></form>`;
 }
+const matchFailures={
+ not_configured:["真实检索未配置","配置知乎检索及模型后即可重试。"],
+ rate_limited:["真实检索暂时限流","请稍后再试。"],
+ timeout:["真实检索超时","这次未能在时限内取回结果，请重试。"],
+ upstream_error:["真实检索服务暂不可用","上游返回异常，请稍后重试。"],
+};
+const isSampleCandidate=(run,c)=>run.mode==="synthetic"||c.sourceType==="synthetic";
+function candidateSourceLink(c,sample){
+ const url=c.url||"";
+ if(!/^\/source\/[A-Za-z0-9_-]+$|^https?:\/\//i.test(url))
+  return '<span class="small">暂无可打开的来源链接</span>';
+ return `<a href="${esc(url)}" target="_blank" rel="noopener">${sample?"查看样例全文":"查看原文"} ↗</a>`;
+}
 function match(){
  if(!detail)return head("场景匹配","从工具能力出发寻找读者场景。")+prep();
  const p=current(),r=detail.run,stale=r&&Object.keys(r.projectSnapshot).some(k=>r.projectSnapshot[k]!==p[k]);
  let result;
  if(!r||stale)result=`<div class="empty">${stale?"登记内容已变更，请重新匹配。":"还没有匹配记录。运行本地样例即可核对能力和证据。"}</div>`;
- else if(r.status==="failed")result=`<div class="error"><b>真实检索未配置</b><p>知乎官方接口和模型尚未接通。已保留工具登记，可切回本地样例。错误码：not_configured</p></div>`;
- else if(!r.candidates.length)result=`<div class="empty"><b>没有找到相符场景</b><p>合成样例库只覆盖访谈引文、录音转写和课程截止时间。可以调整工具描述；这里不会补造结果。</p></div>`;
- else result=r.candidates.map(c=>`<article class="box"><div class="row spread">${tag(c.judgment,c.judgment==="排除"?"no":c.judgment==="待核实"?"unknown":"")}<span class="small">合成问答 · 非知乎原文</span></div><h3 class="band">${esc(c.title)}</h3><blockquote class="source">${esc(c.evidence)}</blockquote><p>${esc(c.reason)}</p><p class="small">尚需核对：${esc(c.unknown)}</p><div class="tools form-end"><a href="${esc(c.url)}" target="_blank" rel="noopener">查看样例全文 ↗</a>${c.judgment==="适配"?link("选这个场景做卡片",href("card",pid)+"/"+c.id,""):""}</div></article>`).join("");
- return head("匹配使用场景",p.name,selectedProject())+`<div class="grid"><section><div class="bandhead"><h2>候选场景</h2><span class="small">${r?.mode==="synthetic"&&!stale?`${r.candidates.length} 条 · 本地规则`:"最多展示 3 条"}</span></div>${result}</section><aside><div class="box quietbox"><h2>登记的工具能力</h2>${summary([["目标用户",p.audience],["输入",p.material],["任务",p.task],["输出",p.output],["边界",p.limits]])}${link("修改登记",href("edit"))}</div><div class="box"><h3>匹配来源</h3><p class="small">本地样例可以立即试用。真实模式需要官方检索及模型。</p><div class="tools form-end">${btn("运行本地匹配","run")}${btn("检查真实模式","live","secondary")}</div></div>${detail.cards.length?`<div class="box"><h3>已发布版本</h3>${detail.cards.map(c=>`<div class="version-row"><a href="${href("published",pid)}/${c.slug}">v${c.version} · ${esc(c.title)}</a> ${c.active?"":"（已撤回）"}</div>`).join("")}</div>`:""}</aside></div>`;
+ else if(r.status==="failed"){
+  const [title,message]=matchFailures[r.errorCode]||["匹配暂未完成","请稍后重试。"];
+  result=`<div class="error" role="status"><b>${title}</b><p>${message} 已保留工具登记，也可切回本地样例。${r.errorCode?" 错误码："+esc(r.errorCode):""}</p></div>`;
+ }else if(r.status==="empty"||!r.candidates.length){
+  const message=r.mode==="live"?"本次真实检索没有找到符合登记条件的结果。可以调整工具描述后重试。":"合成样例库只覆盖访谈引文、录音转写和课程截止时间。可以调整工具描述；这里不会补造结果。";
+  result=`<div class="empty" role="status"><b>没有找到相符场景</b><p>${message}</p></div>`;
+ }else result=r.candidates.map(c=>{
+  const sample=isSampleCandidate(r,c);
+  const source=sample?"合成问答 · 非知乎原文":c.author?"真实来源 · "+c.author:"真实来源";
+  return `<article class="box"><div class="row spread">${tag(c.judgment,c.judgment==="排除"?"no":c.judgment==="待核实"?"unknown":"")}<span class="small">${esc(source)}</span></div><h3 class="band">${esc(c.title)}</h3><blockquote class="source">${esc(c.evidence)}</blockquote><p>${esc(c.reason)}</p><p class="small">尚需核对：${esc(c.unknown)||"未提供"}</p><div class="tools form-end">${candidateSourceLink(c,sample)}${c.judgment==="适配"?link("选这个场景做卡片",href("card",pid)+"/"+encodeURIComponent(c.id),""):""}</div></article>`;
+ }).join("");
+ return head("匹配使用场景",p.name,selectedProject())+`<div class="grid"><section><div class="bandhead"><h2>候选场景</h2><span class="small">${r&&!stale&&r.status!=="failed"?`${r.candidates.length} 条 · ${r.mode==="live"?"真实检索":"本地规则"}`:"最多展示 3 条"}</span></div>${result}</section><aside><div class="box quietbox"><h2>登记的工具能力</h2>${summary([["目标用户",p.audience],["输入",p.material],["任务",p.task],["输出",p.output],["边界",p.limits]])}${link("修改登记",href("edit"))}</div><div class="box"><h3>匹配来源</h3><p class="small">本地样例可以立即试用。真实模式需要官方检索及模型。</p><div class="tools form-end">${btn("运行本地匹配","run")}${btn("检查真实模式","live","secondary")}</div></div>${detail.cards.length?`<div class="box"><h3>已发布版本</h3>${detail.cards.map(c=>`<div class="version-row"><a href="${href("published",pid)}/${c.slug}">v${c.version} · ${esc(c.title)}</a> ${c.active?"":"（已撤回）"}</div>`).join("")}</div>`:""}</aside></div>`;
 }
 function defaultDraft(p,c){
- const interview=c.id==="interview";
+ const interview=c.sourceType==="synthetic"&&c.id==="interview";
  return {title:interview?"从访谈稿里找出支持结论的原话":p.task,material:p.material,steps:interview?"准备一段脱敏文字稿，写下一条想核对的结论。\n在原工具中查找候选引文，逐句回到上下文核对。":"准备好材料，再打开原工具。\n"+p.task+"，核对输出是否符合预期。",criterion:interview?"得到三句能定位到原文的候选引文，并指出哪一句最能支持结论。":p.output,question:interview?"哪句原话最能支持结论？如果不能，具体差在哪里？":"结果哪一处有用，或哪一步让你卡住了？"};
 }
 const draftKey=(c)=>"draft/"+pid+"/"+detail.run.runId+"/"+c.id;
@@ -101,7 +122,10 @@ function cardEditor(cid){
  if(!c)return head("先选择场景","请先在匹配结果中选择一条有原文依据的适配场景。",link("查看场景",href("match")));
  let saved;try{saved=JSON.parse(repo.get(draftKey(c)))}catch{}
  const d=saved||defaultDraft(current(),c);
- return head("编辑试用卡","写清楚读者带什么、做什么，以及怎样判断有用。",link("返回匹配",href("match")))+`<div class="grid"><form id="card-edit" class="box" data-cid="${esc(cid)}"><div class="formgrid">${field("title","卡片标题",d.title,false,true)}${field("material","所需材料",d.material,true,true)}${field("steps","试用步骤（每行一步）",d.steps,true,true)}${field("criterion","完成标准",d.criterion,true,true)}${field("question","想听读者回答的问题",d.question,true,true)}</div><div class="tools form-end"><button>预览试用卡</button></div></form><aside class="box quietbox"><h2>选中的场景</h2><p>${esc(c.title)}</p><blockquote class="source">${esc(c.evidence)}</blockquote><p class="small">合成样例 · 试用材料直接在原工具处理。</p></aside></div>`;
+ const source=isSampleCandidate(detail.run,c)
+  ?'<p class="small">合成样例 · 试用材料直接在原工具处理。</p>'
+  :`<p class="small">真实来源 · 试用材料直接在原工具处理。</p>${candidateSourceLink(c,false)}`;
+ return head("编辑试用卡","写清楚读者带什么、做什么，以及怎样判断有用。",link("返回匹配",href("match")))+`<div class="grid"><form id="card-edit" class="box" data-cid="${esc(cid)}"><div class="formgrid">${field("title","卡片标题",d.title,false,true)}${field("material","所需材料",d.material,true,true)}${field("steps","试用步骤（每行一步）",d.steps,true,true)}${field("criterion","完成标准",d.criterion,true,true)}${field("question","想听读者回答的问题",d.question,true,true)}</div><div class="tools form-end"><button>预览试用卡</button></div></form><aside class="box quietbox"><h2>选中的场景</h2><p>${esc(c.title)}</p><blockquote class="source">${esc(c.evidence)}</blockquote>${source}</aside></div>`;
 }
 // Strip explicit list markers for display. A dot before a digit stays intact, as in 3.14.
 const stepMarker=/^(?:[0-9０-９]{1,3}(?:[.．](?=\s|\p{Script=Han}|$)|[、)）])|[一二三四五六七八九十百零〇]{1,4}、|[（(][0-9０-９]{1,3}[)）])\s*/u;
@@ -803,11 +827,17 @@ async function render(){
    return;
   }
   let body;
-  if(v==="edit")body=edit(id);else if(v==="match")body=match();else if(v==="card")body=cardEditor(arg);else if(v==="published")body=published(arg);else body=home();
+  if(v==="edit")body=edit(id);else if(v==="match")body=match();else if(v==="card")body=cardEditor(arg===undefined?arg:decodeURIComponent(arg));else if(v==="published")body=published(arg);else body=home();
   root.innerHTML=shell(v||"home",body);
  }catch(e){if(seq===epoch)root.innerHTML=publicLayout("访问提示",`<h1>暂时无法打开</h1><p class="error">${esc(e.message)}</p><div class="tools">${btn("重新读取","retry","secondary")}${link("回到工作台","/")}</div>`)}
 }
-async function run(mode){await projectApi("runs",{requestId:crypto.randomUUID(),mode});here("match")}
+async function run(mode){
+ const seq=epoch,hash=location.hash;
+ const stillOnPage=()=>seq===epoch&&hash===location.hash;
+ try{await projectApi("runs",{requestId:crypto.randomUUID(),mode})}
+ catch(error){if(stillOnPage())throw error;return}
+ if(stillOnPage())here("match")
+}
 root.addEventListener("click",async e=>{
  const a=e.target.closest("[data-do],#open-tool");if(!a)return;
  if(a.id==="open-tool"){readerApi("open",{}).catch(x=>alertMsg("已打开工具，但点击记录未保存："+x.message));return}
@@ -815,7 +845,14 @@ root.addEventListener("click",async e=>{
  try{
   if(job==="retry")await render();
   if(job==="example"){let p=ws.projects.find(x=>Object.keys(ws.example).every(k=>x[k]===ws.example[k]));if(!p)p=await api("projects",ws.example);pid=p.projectId;await run("synthetic")}
-  if(job==="run"||job==="live")await run(job==="live"?"live":"synthetic");
+  if(job==="run"||job==="live"){
+   const peer=root.querySelector(job==="live"?"[data-do=run]":"[data-do=live]");
+   const label=a.textContent;
+   if(peer)peer.disabled=true;
+   a.textContent="正在匹配…";
+   try{await run(job==="live"?"live":"synthetic")}
+   finally{a.textContent=label;if(peer)peer.disabled=false}
+  }
   if(job==="back-edit")await render();
   if(job==="publish"){const c=await projectApi("publish",editing);say("试用卡已发布");here("published",pid+"/"+c.slug)}
   if(job==="copy"){const input=root.querySelector(".urlbox");try{await navigator.clipboard.writeText(input.value);say("已复制读者链接")}catch{input.focus();input.select();say("已选中链接，可以复制")}}
