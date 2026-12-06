@@ -22,7 +22,20 @@ const tag=(t,k="")=>`<span class="tag ${k}">${esc(t)}</span>`;
 const btn=(text,id,variant="")=>`<button type="button" data-do="${id}" class="${variant}">${text}</button>`;
 const link=(text,href,variant="secondary")=>`<a class="btn ${variant}" href="${esc(href)}">${text}</a>`;
 const head=(title,sub,act="")=>`<header class="head"><div><h1>${esc(title)}</h1><p class="sub">${esc(sub)}</p></div><div class="tools">${act}</div></header>`;
-const field=(k,label,val="",area=false,wide=false,required=true,max=2000)=>`<div class="field ${wide?"wide":""}"><label for="${k}">${esc(label)}</label>${area?`<textarea id="${k}" name="${k}" maxlength="${max}" ${required?"required":""}>${esc(val)}</textarea>`:`<input id="${k}" name="${k}" maxlength="${max}" value="${esc(val)}" ${required?"required":""}>`}</div>`;
+const PROJECT_FIELD_LIMIT=2000;
+const projectFields=[
+ {key:"name",label:"工具名称"},
+ {key:"url",label:"工具入口（网址）"},
+ {key:"audience",label:"给谁使用",wide:true},
+ {key:"material",label:"读者要带什么材料",area:true},
+ {key:"task",label:"能完成什么任务",area:true},
+ {key:"output",label:"能拿到什么结果",area:true},
+ {key:"limits",label:"哪些情况不适用（选填）",area:true,required:false},
+];
+const field=(k,label,val="",area=false,wide=false,required=true,max=2000)=>{
+ const maxlength=max===null?"":` maxlength="${max}"`;
+ return `<div class="field ${wide?"wide":""}"><label for="${k}">${esc(label)}</label>${area?`<textarea id="${k}" name="${k}"${maxlength} ${required?"required":""}>${esc(val)}</textarea>`:`<input id="${k}" name="${k}"${maxlength} value="${esc(val)}" ${required?"required":""}>`}</div>`;
+};
 const summary=rows=>`<dl class="details">${rows.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)||"未填写"}</dd>`).join("")}</dl>`;
 const publicLayout=(caption,body)=>`<div class="public-wrap"><header>${brand}<span class="small">${esc(caption)}</span></header><main id="main" class="public-sheet">${body}</main></div>`;
 const href=(v,id=pid)=>"#"+v+(id?"/"+id:"");
@@ -65,7 +78,8 @@ function home(){
 }
 function edit(id){
  const p=id==="new"?{}:(current()||{});
- return head(p.projectId?"编辑工具登记":"登记自己的工具","按读者实际能做的一件事来写。")+`<form id="project" class="box"><p class="hint">每项最多 2000 字。工具入口请填写完整的 http 或 https 网址，本机示例可填 /sample。</p><div class="formgrid">${field("name","工具名称",p.name)}${field("url","工具入口（网址）",p.url)}${field("audience","给谁使用",p.audience,false,true)}${field("material","读者要带什么材料",p.material,true)}${field("task","能完成什么任务",p.task,true)}${field("output","能拿到什么结果",p.output,true)}${field("limits","哪些情况不适用（选填）",p.limits,true,false,false)}</div><div class="tools form-end"><button>保存并查看场景</button>${link("返回工作台","#home")}</div><div class="formalert" id="alert" role="alert"></div></form>`;
+ const fields=projectFields.map(({key,label,area,wide,required})=>field(key,label,p[key],area,wide,required,null)).join("");
+ return head(p.projectId?"编辑工具登记":"登记自己的工具","按读者实际能做的一件事来写。")+`<form id="project" class="box"><p class="hint">每项最多 ${PROJECT_FIELD_LIMIT} 字。工具入口请填写完整的 http 或 https 网址，本机示例可填 /sample。</p><div class="formgrid">${fields}</div><div class="tools form-end"><button>保存并查看场景</button>${link("返回工作台","#home")}</div><div class="formalert" id="alert" role="alert"></div></form>`;
 }
 function match(){
  if(!detail)return head("场景匹配","从工具能力出发寻找读者场景。")+prep();
@@ -89,9 +103,17 @@ function cardEditor(cid){
  const d=saved||defaultDraft(current(),c);
  return head("编辑试用卡","写清楚读者带什么、做什么，以及怎样判断有用。",link("返回匹配",href("match")))+`<div class="grid"><form id="card-edit" class="box" data-cid="${esc(cid)}"><div class="formgrid">${field("title","卡片标题",d.title,false,true)}${field("material","所需材料",d.material,true,true)}${field("steps","试用步骤（每行一步）",d.steps,true,true)}${field("criterion","完成标准",d.criterion,true,true)}${field("question","想听读者回答的问题",d.question,true,true)}</div><div class="tools form-end"><button>预览试用卡</button></div></form><aside class="box quietbox"><h2>选中的场景</h2><p>${esc(c.title)}</p><blockquote class="source">${esc(c.evidence)}</blockquote><p class="small">合成样例 · 试用材料直接在原工具处理。</p></aside></div>`;
 }
+// Strip explicit list markers for display. A dot before a digit stays intact, as in 3.14.
+const stepMarker=/^(?:[0-9０-９]{1,3}(?:[.．](?=\s|\p{Script=Han}|$)|[、)）])|[一二三四五六七八九十百零〇]{1,4}、|[（(][0-9０-９]{1,3}[)）])\s*/u;
+function stepItems(steps){
+ return steps.split(/\r?\n/)
+  .map(line=>line.trim().replace(stepMarker,""))
+  .filter(Boolean)
+  .map(line=>`<li>${esc(line)}</li>`).join("");
+}
 function cardBody(c,mode=c.mode){
  const sceneType=mode==="live"?"真实场景":"合成场景";
- return `<div class="row spread"><b>${esc(c.tool)}</b><span class="sample-label">${c.version?"试用卡 v"+c.version:"发布前预览"} · ${sceneType}</span></div><h1>${esc(c.title)}</h1><p class="small">适用场景：${esc(c.scene)}</p><hr class="sep"><h2>带什么</h2><p class="copy">${esc(c.material)}</p><div class="band"><h2>怎么试</h2><ol class="process">${c.steps.split(/\r?\n/).filter(x=>x.trim()).map(x=>`<li>${esc(x)}</li>`).join("")}</ol></div><div class="box quietbox"><h3>做到什么算完成</h3><p class="copy">${esc(c.criterion)}</p></div>`;
+ return `<div class="row spread"><b>${esc(c.tool)}</b><span class="sample-label">${c.version?"试用卡 v"+c.version:"发布前预览"} · ${sceneType}</span></div><h1>${esc(c.title)}</h1><p class="small">适用场景：${esc(c.scene)}</p><hr class="sep"><h2>带什么</h2><p class="copy">${esc(c.material)}</p><div class="band"><h2>怎么试</h2><ol class="process">${stepItems(c.steps)}</ol></div><div class="box quietbox"><h3>做到什么算完成</h3><p class="copy">${esc(c.criterion)}</p></div>`;
 }
 function published(slug){
  const c=detail?.cards.find(x=>x.slug===slug);if(!c)return head("找不到这个版本","回到场景页查看已发布版本。",link("查看场景",href("match")));
@@ -227,7 +249,7 @@ function validateFeedback(form,data){
 function readerHeading(c){
  const [tool,...parts]=c.tool.split(" · ");
  const demo=exampleCard(c);
- const localTool=demo?"/sample?card="+encodeURIComponent(c.slug):c.url;
+ const localTool=c.url==="/sample"?"/sample?card="+encodeURIComponent(c.slug):c.url;
  const question=demo&&c.scene==="整理访谈时，怎样找到能支撑结论的原话？"
   ?"<span>整理访谈时，怎样找到</span><span>能支撑结论的原话？</span>":esc(c.scene);
  const quote=sampleText.split("\n")[2];
@@ -266,7 +288,7 @@ function readerHeading(c){
  </div>`;
 }
 function readerInstructions(c){
- const steps=c.steps.split(/\r?\n/).filter(x=>x.trim()).map(x=>`<li>${esc(x)}</li>`).join("");
+ const steps=stepItems(c.steps);
  return `<section class="surface trial-guide" aria-label="试用任务">
   <section><h2>${esc(c.title)}</h2><p>所需材料：${esc(c.material)}</p><ol>${steps}</ol></section>
   <section><h2>完成标准</h2><p>${esc(c.criterion)}</p></section>
@@ -821,9 +843,19 @@ root.addEventListener("submit",async e=>{
  try{
   const d=formData(f);
   if(f.id==="project"){
-   const labels={name:"工具名称",url:"工具入口",audience:"给谁使用",material:"读者要带什么材料",task:"能完成什么任务",output:"能拿到什么结果"};
-   const missing=Object.keys(labels).find(key=>!d[key].trim());
-   if(missing){alertMsg("请填写"+labels[missing]+"。");f.elements[missing].focus();return}
+   for(const {key,label,required=true} of projectFields){
+    const value=d[key].trim();
+    let error;
+    if(required&&!value)error="请填写"+label+"。";
+    else if([...value].length>PROJECT_FIELD_LIMIT)error=`${label}最多 ${PROJECT_FIELD_LIMIT} 字。`;
+    if(error){
+     const control=f.elements[key];
+     alertMsg(error,control.closest(".field"));
+     control.focus();
+     return;
+    }
+    d[key]=value;
+   }
    const existing=location.hash.split("/")[1]!=="new"?current():null;
    const p=await api("projects",{...d,...(existing?{projectId:existing.projectId}:{})});pid=p.projectId;
    try{await run("synthetic")}catch(error){here("match");say("工具已保存，匹配未完成："+error.message)}
