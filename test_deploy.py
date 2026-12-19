@@ -42,6 +42,7 @@ class Client:
         self.base = base
         self.headers = headers or {}
         self.agent = urllib.request.build_opener(
+            urllib.request.ProxyHandler({}),
             urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar())
         )
         self.last = None

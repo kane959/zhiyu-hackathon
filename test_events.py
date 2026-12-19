@@ -33,7 +33,10 @@ class Client:
     def __init__(self, base):
         self.base = base
         self.jar = http.cookiejar.CookieJar()
-        self.agent = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(self.jar))
+        self.agent = urllib.request.build_opener(
+            urllib.request.ProxyHandler({}),
+            urllib.request.HTTPCookieProcessor(self.jar),
+        )
 
     def call(self, path, data=None):
         request = urllib.request.Request(
