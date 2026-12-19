@@ -7,7 +7,7 @@ from fixtures import EXAMPLE
 
 class Client:
     def __init__(self,base):
-        self.base=base;self.agent=urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+        self.base=base;self.agent=urllib.request.build_opener(urllib.request.ProxyHandler({}),urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
     def call(self,path,data=None):
         req=urllib.request.Request(self.base+"/api/"+path,data=json.dumps(data).encode() if data is not None else None,headers={"Content-Type":"application/json"})
         with self.agent.open(req,timeout=5) as r:return json.load(r)
